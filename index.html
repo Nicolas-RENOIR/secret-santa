@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Secret Santa 🎁 Le grand tirage des lutins</title>
+  <meta name="description" content="Entre ton code secret, fais tourner la roue magique et découvre à qui tu offres un cadeau cette année !">
+  <meta name="theme-color" content="#0b1a33">
+  <meta name="color-scheme" content="dark">
+
+  <!-- Aperçu de lien (WhatsApp, Messenger…) -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="🎁 Secret Santa : le grand tirage des lutins">
+  <meta property="og:description" content="Entre ton code secret, fais tourner la roue magique et découvre à qui tu offres un cadeau cette année ! 🎄✨">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='9' y='28' width='46' height='30' rx='4' fill='%23d7263d'/%3E%3Crect x='5' y='20' width='54' height='12' rx='3' fill='%23b01e33'/%3E%3Crect x='28' y='20' width='8' height='38' fill='%23f2c14e'/%3E%3Cpath d='M32 20c-5-11-19-12-17-3 1 5 11 4 17 3zm0 0c5-11 19-12 17-3-1 5-11 4-17 3z' fill='%23f2c14e'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <!-- ═════════ Décor ═════════ -->
+  <div class="ciel" aria-hidden="true"><div class="lune"></div></div>
+  <canvas id="canvas-ciel" class="canvas-ciel" aria-hidden="true"></canvas>
+
+  <div class="paysage" aria-hidden="true">
+    <svg viewBox="0 0 1440 240" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <radialGradient id="p-fenetre">
+          <stop offset="0" stop-color="#ffd27a" stop-opacity=".9"/>
+          <stop offset="1" stop-color="#ffb347" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="p-neige" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff"/>
+          <stop offset="1" stop-color="#d9e5fb"/>
+        </linearGradient>
+      </defs>
+      <!-- collines lointaines -->
+      <path d="M0 150 C180 110 320 120 480 135 S800 95 980 120 S1300 100 1440 125 V240 H0Z" fill="#26457a"/>
+      <g fill="#183059">
+        <path d="M160 128 l12 -30 l12 30z"/><path d="M182 126 l9 -22 l9 22z"/>
+        <path d="M760 112 l12 -32 l12 32z"/><path d="M786 110 l9 -24 l9 24z"/><path d="M806 113 l7 -18 l7 18z"/>
+        <path d="M1250 112 l11 -28 l11 28z"/><path d="M1272 114 l8 -20 l8 20z"/>
+      </g>
+      <!-- collines du milieu -->
+      <path d="M0 185 C200 150 380 160 560 170 S900 150 1100 168 S1350 160 1440 170 V240 H0Z" fill="#b6c9ea"/>
+      <!-- chalet -->
+      <g class="chalet" transform="translate(548 122)">
+        <circle cx="34" cy="34" r="46" fill="url(#p-fenetre)" class="chalet-lueur"/>
+        <rect x="4" y="18" width="60" height="38" fill="#6b3b2a"/>
+        <rect x="4" y="18" width="60" height="6" fill="#5a3022"/>
+        <rect x="44" y="-4" width="10" height="18" fill="#5a3022"/>
+        <rect x="42" y="-8" width="14" height="6" rx="3" fill="#f4f8ff"/>
+        <path d="M-6 22 L34 -8 L74 22 L68 26 L34 2 L0 26Z" fill="#f4f8ff"/>
+        <path d="M0 26 L34 2 L68 26 L64 26 L34 6 L4 26Z" fill="#4a281c"/>
+        <rect x="14" y="30" width="16" height="14" rx="2" fill="#ffcf6e"/>
+        <path d="M22 30 V44 M14 37 H30" stroke="#6b3b2a" stroke-width="2"/>
+        <rect x="40" y="34" width="14" height="22" rx="2" fill="#4a281c"/>
+        <circle cx="51" cy="46" r="1.4" fill="#f2c14e"/>
+        <g class="fumee" fill="#dfe8f7">
+          <circle cx="49" cy="-12" r="5"/><circle cx="52" cy="-14" r="6"/><circle cx="47" cy="-13" r="4.5"/>
+        </g>
+      </g>
+      <!-- sapins enneigés -->
+      <g class="sapins-paysage">
+        <g transform="translate(120 150) scale(1)"><path d="M0 40 L22 0 L44 40Z" fill="#1b5a3d"/><path d="M6 18 L22 -14 L38 18Z" fill="#22694a"/><path d="M14 0 L22 -16 L30 0 L26 -2 L22 2 L18 -2Z" fill="#f4f8ff"/><rect x="19" y="40" width="6" height="8" fill="#5a3022"/></g>
+        <g transform="translate(168 162) scale(0.75)"><path d="M0 40 L22 0 L44 40Z" fill="#1b5a3d"/><path d="M6 18 L22 -14 L38 18Z" fill="#22694a"/><path d="M14 0 L22 -16 L30 0 L26 -2 L22 2 L18 -2Z" fill="#f4f8ff"/><rect x="19" y="40" width="6" height="8" fill="#5a3022"/></g>
+        <g transform="translate(470 148) scale(1)"><path d="M0 40 L22 0 L44 40Z" fill="#1b5a3d"/><path d="M6 18 L22 -14 L38 18Z" fill="#22694a"/><path d="M14 0 L22 -16 L30 0 L26 -2 L22 2 L18 -2Z" fill="#f4f8ff"/><rect x="19" y="40" width="6" height="8" fill="#5a3022"/></g>
+        <g transform="translate(510 160) scale(0.7)"><path d="M0 40 L22 0 L44 40Z" fill="#1b5a3d"/><path d="M6 18 L22 -14 L38 18Z" fill="#22694a"/><path d="M14 0 L22 -16 L30 0 L26 -2 L22 2 L18 -2Z" fill="#f4f8ff"/><rect x="19" y="40" width="6" height="8" fill="#5a3022"/></g>
+        <g transform="translate(940 150) scale(1)"><path d="M0 40 L22 0 L44 40Z" fill="#1b5a3d"/><path d="M6 18 L22 -14 L38 18Z" fill="#22694a"/><path d="M14 0 L22 -16 L30 0 L26 -2 L22 2 L18 -2Z" fill="#f4f8ff"/><rect x="19" y="40" width="6" height="8" fill="#5a3022"/></g>
+        <g transform="translate(985 160) scale(0.75)"><path d="M0 40 L22 0 L44 40Z" fill="#1b5a3d"/><path d="M6 18 L22 -14 L38 18Z" fill="#22694a"/><path d="M14 0 L22 -16 L30 0 L26 -2 L22 2 L18 -2Z" fill="#f4f8ff"/><rect x="19" y="40" width="6" height="8" fill="#5a3022"/></g>
+        <g transform="translate(1230 148) scale(1)"><path d="M0 40 L22 0 L44 40Z" fill="#1b5a3d"/><path d="M6 18 L22 -14 L38 18Z" fill="#22694a"/><path d="M14 0 L22 -16 L30 0 L26 -2 L22 2 L18 -2Z" fill="#f4f8ff"/><rect x="19" y="40" width="6" height="8" fill="#5a3022"/></g>
+        <g transform="translate(1278 160) scale(0.7)"><path d="M0 40 L22 0 L44 40Z" fill="#1b5a3d"/><path d="M6 18 L22 -14 L38 18Z" fill="#22694a"/><path d="M14 0 L22 -16 L30 0 L26 -2 L22 2 L18 -2Z" fill="#f4f8ff"/><rect x="19" y="40" width="6" height="8" fill="#5a3022"/></g>
+      </g>
+      <!-- premier plan -->
+      <path d="M0 215 C240 190 420 200 640 208 S1000 186 1240 200 S1400 205 1440 200 V240 H0Z" fill="url(#p-neige)"/>
+      <!-- bonhomme de neige -->
+      <g class="bonhomme" transform="translate(860 118)">
+        <ellipse cx="20" cy="80" rx="26" ry="5" fill="#c4d4f0"/>
+        <g class="bras-gauche"><path d="M6 46 L-14 34 M-8 37 L-12 28" stroke="#6b3b2a" stroke-width="3" stroke-linecap="round" fill="none"/></g>
+        <path d="M34 46 L52 36 M46 39 L52 44" stroke="#6b3b2a" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <circle cx="20" cy="62" r="18" fill="#fbfdff"/>
+        <circle cx="20" cy="40" r="13" fill="#fbfdff"/>
+        <circle cx="20" cy="20" r="11" fill="#fbfdff"/>
+        <path d="M4 66 A18 18 0 0 0 36 66" fill="#dbe6f8" opacity=".7"/>
+        <circle cx="20" cy="36" r="1.8" fill="#2b2b3a"/><circle cx="20" cy="44" r="1.8" fill="#2b2b3a"/>
+        <path d="M8 29 Q20 34 32 29 L32 33 Q20 38 8 33Z" fill="#d7263d"/>
+        <path d="M26 31 L30 44 L24 44Z" fill="#b01e33"/>
+        <circle cx="16" cy="18" r="1.6" fill="#2b2b3a"/><circle cx="24" cy="18" r="1.6" fill="#2b2b3a"/>
+        <path d="M20 21 L29 23 L20 24Z" fill="#f39233"/>
+        <circle cx="13" cy="23" r="2" fill="#f4b6c2"/><circle cx="27" cy="23" r="2" fill="#f4b6c2"/>
+        <rect x="7" y="8" width="26" height="4" rx="2" fill="#2b2b3a"/>
+        <rect x="11" y="-6" width="18" height="15" rx="2" fill="#2b2b3a"/>
+        <rect x="11" y="4" width="18" height="3" fill="#d7263d"/>
+      </g>
+    </svg>
+  </div>
+
+  <header class="guirlande" aria-hidden="true">
+    <svg id="guirlande-svg" class="guirlande-svg"></svg>
+  </header>
+
+  <button id="btn-son" class="btn-son" type="button" aria-pressed="false" aria-label="Activer le son" title="Activer le son" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/>
+      <g class="son-on" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M15.5 9a4 4 0 010 6"/><path d="M18 6.5a7.5 7.5 0 010 11"/>
+      </g>
+      <g class="son-off" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M16 9.5l5 5M21 9.5l-5 5"/>
+      </g>
+    </svg>
+  </button>
+
+  <main>
+    <!-- ═════════ 1. Intro ═════════ -->
+    <section id="ecran-intro" class="ecran ecran-intro" aria-label="Introduction">
+      <div class="contenu intro-contenu">
+        <h1 class="titre" id="titre-intro" aria-label="Secret Santa"></h1>
+        <p class="sous-titre">Le grand tirage des lutins</p>
+        <div class="sapin-scene">
+          <svg class="sapin" viewBox="0 0 240 300" aria-hidden="true">
+            <defs>
+              <linearGradient id="sapin-g" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0" stop-color="#36a06a"/>
+                <stop offset=".5" stop-color="#1f6b47"/>
+                <stop offset="1" stop-color="#124a31"/>
+              </linearGradient>
+              <radialGradient id="sapin-halo">
+                <stop offset="0" stop-color="#fff2b0" stop-opacity=".95"/>
+                <stop offset=".35" stop-color="#f2c14e" stop-opacity=".45"/>
+                <stop offset="1" stop-color="#f2c14e" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <ellipse class="sol" cx="120" cy="286" rx="112" ry="11" fill="#e8f0ff" opacity=".85"/>
+            <g class="tronc"><rect x="108" y="240" width="24" height="44" rx="4" fill="#7a4a2a"/><rect x="108" y="240" width="8" height="44" rx="3" fill="#94603a"/></g>
+            <g class="etage etage-3">
+              <path d="M120 110 L208 240 Q190 254 170 246 Q146 258 120 250 Q94 258 70 246 Q50 254 32 240 Z" fill="url(#sapin-g)"/>
+              <path d="M32 240 Q50 254 70 246 Q94 258 120 250 Q146 258 170 246 Q190 254 208 240 L202 232 Q188 244 170 238 Q146 249 120 242 Q94 249 70 238 Q52 244 38 232 Z" fill="#f2f6ff"/>
+            </g>
+            <g class="etage etage-2">
+              <path d="M120 68 L190 182 Q174 192 158 186 Q140 197 120 190 Q100 197 82 186 Q66 192 50 182 Z" fill="url(#sapin-g)"/>
+              <path d="M50 182 Q66 192 82 186 Q100 197 120 190 Q140 197 158 186 Q174 192 190 182 L185 175 Q172 184 158 179 Q140 189 120 183 Q100 189 82 179 Q68 184 55 175 Z" fill="#f2f6ff"/>
+            </g>
+            <g class="etage etage-1">
+              <path d="M120 28 L168 122 Q156 130 143 125 Q131 133 120 128 Q109 133 97 125 Q84 130 72 122 Z" fill="url(#sapin-g)"/>
+              <path d="M72 122 Q84 130 97 125 Q109 133 120 128 Q131 133 143 125 Q156 130 168 122 L164 116 Q154 123 143 119 Q131 126 120 121 Q109 126 97 119 Q86 123 76 116 Z" fill="#f2f6ff"/>
+            </g>
+            <g class="guirlande-sapin" fill="none" stroke="#ffe08a" stroke-width="3.2" stroke-linecap="round" stroke-dasharray=".5 7">
+              <path d="M90 92 Q122 106 150 88"/>
+              <path d="M72 152 Q120 174 170 144"/>
+              <path d="M52 214 Q120 240 192 204"/>
+            </g>
+            <g class="boules">
+              <g transform="translate(108 96)"><g class="boule" style="--i:0"><circle r="7" fill="#d7263d"/><circle cx="-2.4" cy="-2.4" r="2" fill="#fff" opacity=".7"/><rect x="-2" y="-9.5" width="4" height="3" rx="1" fill="#c99a2e"/></g></g>
+              <g transform="translate(136 110)"><g class="boule" style="--i:1"><circle r="6.5" fill="#f2c14e"/><circle cx="-2.2" cy="-2.2" r="1.8" fill="#fff" opacity=".7"/><rect x="-2" y="-9" width="4" height="3" rx="1" fill="#c99a2e"/></g></g>
+              <g transform="translate(120 146)"><g class="boule" style="--i:2"><circle r="7" fill="#f4b6c2"/><circle cx="-2.4" cy="-2.4" r="2" fill="#fff" opacity=".7"/><rect x="-2" y="-9.5" width="4" height="3" rx="1" fill="#c99a2e"/></g></g>
+              <g transform="translate(86 164)"><g class="boule" style="--i:3"><circle r="7.5" fill="#f2c14e"/><circle cx="-2.6" cy="-2.6" r="2" fill="#fff" opacity=".7"/><rect x="-2" y="-10" width="4" height="3" rx="1" fill="#c99a2e"/></g></g>
+              <g transform="translate(154 160)"><g class="boule" style="--i:4"><circle r="7.5" fill="#d7263d"/><circle cx="-2.6" cy="-2.6" r="2" fill="#fff" opacity=".7"/><rect x="-2" y="-10" width="4" height="3" rx="1" fill="#c99a2e"/></g></g>
+              <g transform="translate(98 200)"><g class="boule" style="--i:5"><circle r="8" fill="#fff4e0"/><circle cx="-2.8" cy="-2.8" r="2.2" fill="#fff" opacity=".9"/><rect x="-2" y="-10.5" width="4" height="3" rx="1" fill="#c99a2e"/></g></g>
+              <g transform="translate(146 206)"><g class="boule" style="--i:6"><circle r="8" fill="#f4b6c2"/><circle cx="-2.8" cy="-2.8" r="2.2" fill="#fff" opacity=".7"/><rect x="-2" y="-10.5" width="4" height="3" rx="1" fill="#c99a2e"/></g></g>
+              <g transform="translate(66 226)"><g class="boule" style="--i:7"><circle r="8" fill="#d7263d"/><circle cx="-2.8" cy="-2.8" r="2.2" fill="#fff" opacity=".7"/><rect x="-2" y="-10.5" width="4" height="3" rx="1" fill="#c99a2e"/></g></g>
+              <g transform="translate(176 226)"><g class="boule" style="--i:8"><circle r="8" fill="#f2c14e"/><circle cx="-2.8" cy="-2.8" r="2.2" fill="#fff" opacity=".7"/><rect x="-2" y="-10.5" width="4" height="3" rx="1" fill="#c99a2e"/></g></g>
+              <g transform="translate(122 226)"><g class="boule" style="--i:9"><circle r="7" fill="#7fd3f7"/><circle cx="-2.4" cy="-2.4" r="2" fill="#fff" opacity=".8"/><rect x="-2" y="-9.5" width="4" height="3" rx="1" fill="#c99a2e"/></g></g>
+            </g>
+            <g transform="translate(120 27)">
+              <g class="etoile-sapin">
+                <circle class="etoile-halo" r="34" fill="url(#sapin-halo)"/>
+                <path d="M0 -18 L5.3 -7.3 L17.1 -5.6 L8.6 2.8 L10.6 14.6 L0 9 L-10.6 14.6 L-8.6 2.8 L-17.1 -5.6 L-5.3 -7.3Z" fill="#f2c14e" stroke="#fff2b0" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M0 -10 L2.6 -4 L-3 -4Z" fill="#fff" opacity=".7"/>
+              </g>
+            </g>
+            <g class="cadeaux-sapin">
+              <g transform="translate(30 252)"><g class="cadeau-chute" style="--i:0">
+                <rect x="0" y="0" width="46" height="34" rx="3" fill="#d7263d"/>
+                <rect x="-3" y="-7" width="52" height="10" rx="3" fill="#b01e33"/>
+                <rect x="20" y="-7" width="6" height="41" fill="#f2c14e"/>
+                <path d="M23 -7 C14 -18 6 -12 12 -8 C15 -6 20 -7 23 -7Z M23 -7 C32 -18 40 -12 34 -8 C31 -6 26 -7 23 -7Z" fill="#f2c14e"/>
+              </g></g>
+              <g transform="translate(162 258)"><g class="cadeau-chute" style="--i:1">
+                <rect x="0" y="0" width="42" height="28" rx="3" fill="#f4b6c2"/>
+                <rect x="-3" y="-6" width="48" height="9" rx="3" fill="#e88fa3"/>
+                <rect x="18" y="-6" width="6" height="34" fill="#8c1c2b"/>
+                <rect x="-3" y="11" width="48" height="5" fill="#8c1c2b"/>
+                <circle cx="21" cy="-8" r="4" fill="#8c1c2b"/>
+              </g></g>
+              <g transform="translate(94 264)"><g class="cadeau-chute" style="--i:2">
+                <rect x="0" y="0" width="32" height="22" rx="3" fill="#f2c14e"/>
+                <rect x="-2" y="-5" width="36" height="8" rx="2" fill="#dba93a"/>
+                <rect x="13" y="-5" width="6" height="27" fill="#1f6b47"/>
+                <path d="M16 -5 C9 -14 3 -9 8 -6 C10 -5 13 -5 16 -5Z M16 -5 C23 -14 29 -9 24 -6 C22 -5 19 -5 16 -5Z" fill="#1f6b47"/>
+              </g></g>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <button class="btn-passer" type="button" id="btn-passer">Toucher pour passer <span aria-hidden="true">›</span></button>
+    </section>
+
+    <!-- ═════════ 2. Connexion ═════════ -->
+    <section id="ecran-connexion" class="ecran ecran-connexion" aria-labelledby="titre-connexion" hidden>
+      <div class="contenu">
+        <div class="etiquette-wrap" id="etiquette">
+          <svg class="lutin" id="lutin" viewBox="0 0 120 112" aria-hidden="true">
+            <g class="lutin-tete">
+              <path d="M34 72 L12 56 L38 62Z" fill="#f2c0a0"/><path d="M33 68 L20 59 L36 63Z" fill="#e9a585"/>
+              <path d="M86 72 L108 56 L82 62Z" fill="#f2c0a0"/><path d="M87 68 L100 59 L84 63Z" fill="#e9a585"/>
+              <circle cx="60" cy="74" r="27" fill="#f8d3b5"/>
+              <path d="M32 64 C34 34 58 12 92 14 C84 22 84 36 90 64Z" fill="#1f6b47"/>
+              <path d="M60 18 C74 12 86 12 92 14 C86 20 85 28 86 36 C80 26 70 20 60 18Z" fill="#17573a"/>
+              <circle class="lutin-pompon" cx="94" cy="14" r="7" fill="#fff4e0"/>
+              <rect x="29" y="56" width="62" height="13" rx="6.5" fill="#d7263d"/>
+              <circle cx="40" cy="62.5" r="2" fill="#f2c14e"/><circle cx="60" cy="62.5" r="2" fill="#f2c14e"/><circle cx="80" cy="62.5" r="2" fill="#f2c14e"/>
+              <g class="lutin-yeux" fill="#2b1d1d">
+                <ellipse cx="50" cy="78" rx="3.2" ry="4"/><ellipse cx="70" cy="78" rx="3.2" ry="4"/>
+                <circle cx="51" cy="76.6" r="1" fill="#fff"/><circle cx="71" cy="76.6" r="1" fill="#fff"/>
+              </g>
+              <circle cx="42" cy="88" r="5" fill="#f4a3a8" opacity=".75"/><circle cx="78" cy="88" r="5" fill="#f4a3a8" opacity=".75"/>
+              <path d="M57 84 Q60 88 63 84" fill="#e9a585"/>
+              <path class="lutin-bouche" d="M53 92 Q60 98 67 92" stroke="#7a3b2e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            </g>
+            <g class="lutin-mains">
+              <ellipse cx="32" cy="104" rx="10" ry="8" fill="#1f6b47"/><path d="M24 101 h16" stroke="#fff4e0" stroke-width="3" stroke-linecap="round"/>
+              <ellipse cx="88" cy="104" rx="10" ry="8" fill="#1f6b47"/><path d="M80 101 h16" stroke="#fff4e0" stroke-width="3" stroke-linecap="round"/>
+            </g>
+          </svg>
+
+          <div class="etiquette">
+            <svg class="ficelle" viewBox="0 0 60 70" aria-hidden="true">
+              <path d="M30 66 C30 50 10 44 14 26 C17 12 34 10 30 -6" fill="none" stroke="#fff4e0" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M30 66 C30 50 10 44 14 26 C17 12 34 10 30 -6" fill="none" stroke="#d7263d" stroke-width="3.5" stroke-dasharray="4 4" stroke-linecap="round"/>
+            </svg>
+            <span class="oeillet" aria-hidden="true"></span>
+            <svg class="houx" viewBox="0 0 64 48" aria-hidden="true">
+              <path d="M30 26 C22 10 8 14 2 8 C6 16 2 22 8 26 C4 30 8 34 14 33 C18 38 26 34 30 26Z" fill="#1f6b47"/>
+              <path d="M30 26 C24 20 14 18 6 14" stroke="#134a31" stroke-width="1.4" fill="none"/>
+              <path d="M32 26 C40 8 54 14 62 6 C58 15 62 21 56 26 C60 30 56 35 50 34 C46 39 38 35 32 26Z" fill="#2e8b5e"/>
+              <path d="M32 26 C38 20 48 16 58 12" stroke="#1f6b47" stroke-width="1.4" fill="none"/>
+              <circle cx="27" cy="30" r="5" fill="#d7263d"/><circle cx="35" cy="31" r="5" fill="#b01e33"/><circle cx="31" cy="24" r="5" fill="#d7263d"/>
+              <circle cx="29.5" cy="22.5" r="1.4" fill="#fff" opacity=".8"/>
+            </svg>
+
+            <p class="sur-titre">✦ Secret Santa ✦</p>
+            <h2 id="titre-connexion" class="titre-carte" tabindex="-1">Ho ho ho&nbsp;!</h2>
+            <p class="intro-carte">Choisis ton prénom, puis entre le code secret que l’organisateur t’a confié.</p>
+
+            <form id="form-connexion" class="form-connexion" novalidate>
+              <fieldset class="prenoms">
+                <legend>Je suis…</legend>
+                <div class="chips" id="chips"><p class="chargement">Les lutins préparent la liste…</p></div>
+              </fieldset>
+
+              <div class="champ">
+                <label for="code">Mon code secret</label>
+                <div class="champ-saisie">
+                  <svg class="champ-icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12.5 12H21M18 12v3.5M15.5 12v2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+                  <input id="code" name="code" type="text" placeholder="ex. sapin-renne-flocon"
+                         autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"
+                         enterkeyhint="go" aria-describedby="message">
+                </div>
+              </div>
+
+              <p class="message" id="message" role="alert" aria-live="assertive"></p>
+
+              <button type="submit" class="btn btn-principal" id="btn-decouvrir">
+                <span class="btn-texte">Découvrir</span> <span aria-hidden="true">✨</span>
+              </button>
+
+              <div class="attente" id="attente" hidden>
+                <svg class="hotte" viewBox="0 0 80 80" aria-hidden="true">
+                  <g class="hotte-objets">
+                    <path class="objet objet-1" d="M40 10 L42.4 15 L48 15.6 L43.8 19.2 L45 24.6 L40 21.8 L35 24.6 L36.2 19.2 L32 15.6 L37.6 15Z" fill="#f2c14e"/>
+                    <g class="objet objet-2"><rect x="33" y="12" width="14" height="11" rx="2" fill="#d7263d"/><rect x="38.5" y="12" width="3" height="11" fill="#f2c14e"/></g>
+                    <g class="objet objet-3"><circle cx="40" cy="18" r="6" fill="#2e8b5e"/><circle cx="38" cy="16" r="1.6" fill="#fff" opacity=".7"/></g>
+                  </g>
+                  <g class="hotte-sac">
+                    <path d="M18 36 C8 52 12 74 40 75 C68 74 72 52 62 36 Z" fill="#b5651d"/>
+                    <path d="M24 44 C22 56 26 66 34 70" stroke="#d98a3d" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+                    <path d="M22 36 Q40 26 58 36 L54 30 Q40 22 26 30Z" fill="#8b4513"/>
+                    <rect x="26" y="32" width="28" height="6" rx="3" fill="#d7263d"/>
+                    <rect x="46" y="52" width="10" height="10" rx="2" fill="#f2c14e" opacity=".9" transform="rotate(12 51 57)"/>
+                  </g>
+                </svg>
+                <span>Le lutin fouille dans sa hotte…</span>
+              </div>
+            </form>
+
+            <div class="erreur-chargement" id="erreur-chargement" hidden></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════ 3. La roue ═════════ -->
+    <section id="ecran-roue" class="ecran ecran-roue" aria-labelledby="titre-roue" hidden>
+      <div class="contenu roue-contenu">
+        <header class="roue-entete">
+          <h2 id="titre-roue" tabindex="-1">À toi de jouer, <span class="nom-joueur" id="nom-joueur"></span>&nbsp;!</h2>
+          <p>Fais tourner la roue magique pour découvrir à qui tu offres un cadeau.</p>
+        </header>
+
+        <div class="roue-cadre">
+          <svg id="roue-svg" class="roue-svg" viewBox="-250 -250 500 500" role="img" aria-label="Roue avec les prénoms des autres participants">
+            <defs>
+              <radialGradient id="g-rouge" cx="0" cy="0" r="200" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#ef5468"/><stop offset=".7" stop-color="#d7263d"/><stop offset="1" stop-color="#a81a30"/>
+              </radialGradient>
+              <radialGradient id="g-vert" cx="0" cy="0" r="200" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#3aa373"/><stop offset=".7" stop-color="#1f6b47"/><stop offset="1" stop-color="#14512f"/>
+              </radialGradient>
+              <pattern id="g-creme" patternUnits="userSpaceOnUse" width="22" height="22" patternTransform="rotate(40)">
+                <rect width="22" height="22" fill="#fff4e0"/><rect width="7" height="22" fill="#fadbe0"/>
+              </pattern>
+              <linearGradient id="g-or" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#fff0b8"/><stop offset=".25" stop-color="#f2c14e"/>
+                <stop offset=".5" stop-color="#b8861f"/><stop offset=".75" stop-color="#f7d77a"/><stop offset="1" stop-color="#a87a1c"/>
+              </linearGradient>
+              <radialGradient id="g-or-pointeur" cx=".4" cy=".3" r=".8">
+                <stop offset="0" stop-color="#fff6cf"/><stop offset=".45" stop-color="#f2c14e"/><stop offset="1" stop-color="#b8861f"/>
+              </radialGradient>
+              <radialGradient id="g-halo">
+                <stop offset="0" stop-color="#fff6c8" stop-opacity=".95"/><stop offset=".4" stop-color="#ffd76a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="g-moyeu" cx=".35" cy=".3" r=".8">
+                <stop offset="0" stop-color="#fff2c2"/><stop offset=".5" stop-color="#f2c14e"/><stop offset="1" stop-color="#a87a1c"/>
+              </radialGradient>
+              <radialGradient id="g-ombre-interne" cx="0" cy="0" r="200" gradientUnits="userSpaceOnUse">
+                <stop offset=".82" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/>
+              </radialGradient>
+              <filter id="f-ombre" x="-50%" y="-50%" width="200%" height="200%">
+                <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".45"/>
+              </filter>
+            </defs>
+            <g id="roue-rotor"></g>
+            <circle r="200" fill="url(#g-ombre-interne)" pointer-events="none"/>
+            <circle r="218" fill="none" stroke="url(#g-or)" stroke-width="36"/>
+            <circle r="236" fill="none" stroke="#8a6418" stroke-width="2.5"/>
+            <circle r="200" fill="none" stroke="#8a6418" stroke-width="3"/>
+            <g id="roue-ampoules"></g>
+            <g class="moyeu" filter="url(#f-ombre)">
+              <circle r="42" fill="url(#g-moyeu)"/>
+              <circle r="31" fill="#b81d34" stroke="#8a6418" stroke-width="2"/>
+              <g stroke="#fff4e0" stroke-width="3.2" stroke-linecap="round" fill="none">
+                <path d="M0 -18V18M-15.6 -9L15.6 9M-15.6 9L15.6 -9"/>
+                <path d="M-4 -14L0 -10L4 -14M-4 14L0 10L4 14" stroke-width="2.4"/>
+              </g>
+            </g>
+            <g id="roue-pointeur" class="pointeur" filter="url(#f-ombre)"></g>
+          </svg>
+        </div>
+
+        <button type="button" class="btn btn-principal btn-tourner" id="btn-tourner">
+          <span class="btn-texte">Faire tourner</span> <span aria-hidden="true">🎡</span>
+        </button>
+        <p class="astuce-son" id="astuce-son">🔔 Psst… active le son en haut à droite&nbsp;!</p>
+      </div>
+    </section>
+
+    <!-- ═════════ 4. Révélation ═════════ -->
+    <section id="ecran-revelation" class="ecran ecran-revelation" aria-labelledby="titre-revelation" hidden>
+      <div class="contenu revelation-contenu">
+        <h2 id="titre-revelation" class="titre-revelation" tabindex="-1">✨ Le lutin a parlé&nbsp;! ✨</h2>
+
+        <div class="scene-cadeau" id="scene-cadeau">
+          <div class="rayons" aria-hidden="true"></div>
+
+          <div class="carte-resultat" id="carte-resultat">
+            <div class="carte-3d">
+            <div class="carte-face carte-avant">
+              <svg class="carte-houx carte-houx-g" viewBox="0 0 64 48" aria-hidden="true"><use href="#ico-houx"/></svg>
+              <svg class="carte-houx carte-houx-d" viewBox="0 0 64 48" aria-hidden="true"><use href="#ico-houx"/></svg>
+              <p class="carte-intro">Tu offres un cadeau à</p>
+              <p class="carte-nom"><strong id="carte-nom"></strong> <span class="carte-emoji" aria-hidden="true">🎁</span></p>
+              <p class="carte-info carte-budget">Budget&nbsp;: <span id="carte-budget"></span></p>
+              <p class="carte-info carte-date" id="carte-date-ligne" hidden>Échange des cadeaux&nbsp;: <span id="carte-date"></span></p>
+              <p class="carte-chut">Chut… c’est un secret&nbsp;! 🤫</p>
+            </div>
+            <div class="carte-face carte-dos" aria-hidden="true"><span>★</span></div>
+            </div>
+          </div>
+
+          <svg class="boite" viewBox="0 0 220 210" aria-hidden="true">
+            <defs>
+              <linearGradient id="b-corps" x1="0" x2="1">
+                <stop offset="0" stop-color="#e2384e"/><stop offset=".6" stop-color="#c41f37"/><stop offset="1" stop-color="#9c1629"/>
+              </linearGradient>
+              <linearGradient id="b-couvercle" x1="0" x2="1">
+                <stop offset="0" stop-color="#d02b42"/><stop offset=".6" stop-color="#ac1a30"/><stop offset="1" stop-color="#861324"/>
+              </linearGradient>
+              <linearGradient id="b-ruban" x1="0" x2="1">
+                <stop offset="0" stop-color="#ffe7a0"/><stop offset=".5" stop-color="#f2c14e"/><stop offset="1" stop-color="#c99a2e"/>
+              </linearGradient>
+              <pattern id="b-pois" patternUnits="userSpaceOnUse" width="22" height="22">
+                <circle cx="5" cy="5" r="3" fill="#f4b6c2" opacity=".45"/><circle cx="16" cy="16" r="3" fill="#f4b6c2" opacity=".45"/>
+              </pattern>
+              <radialGradient id="b-lueur">
+                <stop offset="0" stop-color="#fff6c8"/><stop offset=".5" stop-color="#ffd76a" stop-opacity=".6"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <ellipse cx="110" cy="200" rx="88" ry="8" fill="#000" opacity=".3"/>
+            <g class="boite-corps">
+              <rect x="32" y="93" width="156" height="14" rx="3" fill="#5e0f1d"/>
+              <ellipse class="boite-lueur" cx="110" cy="96" rx="90" ry="34" fill="url(#b-lueur)"/>
+              <rect x="30" y="98" width="160" height="98" rx="8" fill="url(#b-corps)"/>
+              <rect x="30" y="98" width="160" height="98" rx="8" fill="url(#b-pois)"/>
+              <rect x="30" y="98" width="160" height="10" fill="#000" opacity=".15"/>
+              <g class="ruban-corps">
+                <rect x="100" y="98" width="20" height="98" fill="url(#b-ruban)"/>
+                <rect x="30" y="138" width="160" height="16" fill="url(#b-ruban)"/>
+              </g>
+            </g>
+            <g class="couvercle">
+              <rect x="20" y="70" width="180" height="32" rx="7" fill="url(#b-couvercle)"/>
+              <rect x="20" y="70" width="180" height="32" rx="7" fill="url(#b-pois)"/>
+              <rect x="24" y="72" width="172" height="5" rx="2.5" fill="#fff" opacity=".18"/>
+              <rect class="ruban-couvercle" x="100" y="70" width="20" height="32" fill="url(#b-ruban)"/>
+            </g>
+            <g class="noeud">
+              <g class="queues">
+                <path d="M106 72 L88 104 L97 101 L101 110 L112 74Z" fill="#dba93a"/>
+                <path d="M114 72 L132 104 L123 101 L119 110 L108 74Z" fill="#c99a2e"/>
+              </g>
+              <path class="boucle boucle-g" d="M110 70 C82 30 52 44 70 64 C78 74 98 74 110 70Z" fill="url(#b-ruban)" stroke="#b8861f" stroke-width="1.5"/>
+              <path class="boucle boucle-d" d="M110 70 C138 30 168 44 150 64 C142 74 122 74 110 70Z" fill="url(#b-ruban)" stroke="#b8861f" stroke-width="1.5"/>
+              <ellipse class="noeud-centre" cx="110" cy="69" rx="11" ry="9" fill="#f2c14e" stroke="#b8861f" stroke-width="1.5"/>
+            </g>
+          </svg>
+        </div>
+
+        <button type="button" class="btn-discret" id="btn-revoir">↻ Revoir l’animation</button>
+      </div>
+    </section>
+  </main>
+
+  <canvas id="canvas-confettis" class="canvas-confettis" aria-hidden="true"></canvas>
+  <div id="annonce" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript>
+    <p class="noscript">🎄 Ce site a besoin de JavaScript pour révéler ton Secret Santa.</p>
+  </noscript>
+
+  <!-- Icônes des prénoms -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="ico-boule" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8" fill="#d7263d"/><rect x="10" y="3.5" width="4" height="3.2" rx="1" fill="#f2c14e"/><path d="M4.6 12.6c4.4 2.2 10.4 2.2 14.8 0" stroke="#f2c14e" stroke-width="1.6" fill="none"/><circle cx="9" cy="11" r="1.8" fill="#fff" opacity=".7"/></symbol>
+    <symbol id="ico-etoile" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" fill="#f2c14e" stroke="#c99a2e" stroke-linejoin="round"/></symbol>
+    <symbol id="ico-cadeau" viewBox="0 0 24 24"><rect x="4" y="10.5" width="16" height="10.5" rx="1.5" fill="#1f8a5b"/><rect x="3" y="7.5" width="18" height="4" rx="1" fill="#26a06b"/><rect x="11" y="7.5" width="2" height="13.5" fill="#f2c14e"/><path d="M12 7.5C10 3.5 6 3.5 6.5 6 7 7.5 10 7.5 12 7.5zm0 0c2-4 6-4 5.5-1.5C17 7.5 14 7.5 12 7.5z" fill="#f2c14e"/></symbol>
+    <symbol id="ico-moufle" viewBox="0 0 24 24"><path d="M8.5 3c3.5-.5 6 1.5 6.5 5l.5 3.8 1.6-1.5c1.2-1 3-.2 2.9 1.4-.1.7-.5 1.3-1 1.8L15.5 17h-8L6 9c-.6-3 .9-5.6 2.5-6z" fill="#d7263d"/><rect x="7" y="16.5" width="9.5" height="4.5" rx="1.5" fill="#fff4e0" stroke="#e6cfa7" stroke-width=".6"/></symbol>
+    <symbol id="ico-cloche" viewBox="0 0 24 24"><path d="M12 3a1.5 1.5 0 011.5 1.5v.3c3 .8 4.5 3.4 4.5 6.7V15l2 2.5H4L6 15v-3.5c0-3.3 1.5-5.9 4.5-6.7v-.3A1.5 1.5 0 0112 3z" fill="#f2c14e" stroke="#c99a2e"/><circle cx="12" cy="19.5" r="2" fill="#c99a2e"/><path d="M9 8.5c-.8.8-1.2 2-1.3 3.2" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".7"/></symbol>
+    <symbol id="ico-sucre" viewBox="0 0 24 24"><path d="M15 21V8a3.6 3.6 0 00-7.2 0" stroke="#fff4e0" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M15 21V8a3.6 3.6 0 00-7.2 0" stroke="#d7263d" stroke-width="4" fill="none" stroke-dasharray="2.4 2.4"/></symbol>
+    <symbol id="ico-flocon" viewBox="0 0 24 24"><g stroke="#4fa8d8" stroke-width="1.8" stroke-linecap="round" fill="none"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6"/><path d="M9.8 4.3L12 6.5l2.2-2.2M9.8 19.7L12 17.5l2.2 2.2M4.6 10.2l3-.8-.8-3M19.4 13.8l-3 .8.8 3M4.6 13.8l3 .8-.8 3M19.4 10.2l-3-.8.8-3"/></g></symbol>
+    <symbol id="ico-bonnet" viewBox="0 0 24 24"><path d="M4.5 17C5.5 9.5 9 5 14.5 5c2.7 0 4 2.5 4.8 6.2" fill="#d7263d"/><path d="M14.5 5c-1.5 2-2 6-2 12" stroke="#b01e33" stroke-width="1" fill="none" opacity=".6"/><rect x="3" y="15.5" width="16.5" height="5" rx="2.5" fill="#fff4e0" stroke="#e6cfa7" stroke-width=".6"/><circle cx="19.5" cy="12" r="2.6" fill="#fff4e0" stroke="#e6cfa7" stroke-width=".6"/></symbol>
+    <symbol id="ico-houx" viewBox="0 0 64 48"><path d="M30 26 C22 10 8 14 2 8 C6 16 2 22 8 26 C4 30 8 34 14 33 C18 38 26 34 30 26Z" fill="#1f6b47"/><path d="M30 26 C24 20 14 18 6 14" stroke="#134a31" stroke-width="1.4" fill="none"/><path d="M32 26 C40 8 54 14 62 6 C58 15 62 21 56 26 C60 30 56 35 50 34 C46 39 38 35 32 26Z" fill="#2e8b5e"/><path d="M32 26 C38 20 48 16 58 12" stroke="#1f6b47" stroke-width="1.4" fill="none"/><circle cx="27" cy="30" r="5" fill="#d7263d"/><circle cx="35" cy="31" r="5" fill="#b01e33"/><circle cx="31" cy="24" r="5" fill="#d7263d"/><circle cx="29.5" cy="22.5" r="1.4" fill="#fff" opacity=".8"/></symbol>
+  </svg>
+</body>
+</html>

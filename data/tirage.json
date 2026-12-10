@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "budget": "15–20 €",
+  "date": "",
+  "participants": [
+    {
+      "nom": "Elfe1",
+      "salt": "OXsJYaYzpyF+iMYRNY7k7Q==",
+      "iv": "JTSjyq1UDq4bl8YQ",
+      "data": "LtF0KQC4ENiCOE7oY3QK+XmbwBnSEDpdkxZfJIZHJpkY3Kml7eMKTxqs7rOVvfmIEMMzNjihMC11gGAT8i0zJsdZ9++wVtJQWfT9aya69QQ="
+    },
+    {
+      "nom": "Elfe2",
+      "salt": "Q8u/EVqswdKv1HEYOc2m+g==",
+      "iv": "dAsl5SY1i9FkpP0n",
+      "data": "DnJ5CTjDQgksLnYIK5rMd4EnH6i8zs2V8FlY5vvAag0u7H0iBJVMQe7BYUSJLwi9larq3sp/xHJ8UFM8CgBlDnT7DIo45lOQ9Di6cg9DZr4="
+    },
+    {
+      "nom": "Elfe3",
+      "salt": "MJBg67mZMzuEvyKXO29OPQ==",
+      "iv": "vxT/ENg4Dca9/RZK",
+      "data": "AHKRevyW2nsL5YWh1pgSwWVwXLVA64pJMBddjcdpM9ziLl3+7+d9R5Zhw/dCDuVz5aIbv/eukd3/DCIPuFNLGdr473NO0kvS+V+zqv9/Cqc="
+    },
+    {
+      "nom": "Elfe4",
+      "salt": "wspQG3PoxC+D4kuu4cc3Sg==",
+      "iv": "BJt3y6rVDxIXI1zp",
+      "data": "gOROeGs4cSB0Jn1r52qFncSApdTtfDCfMzqptQ2Va5m7C+S8JOKDwphGCqBsrAKKn96PLYCZ6czo7uj/seXzFjDAICKzIpGKxdompu0Ijng="
+    },
+    {
+      "nom": "Elfe5",
+      "salt": "DusO2RhcSYWB3Br1NPDIJA==",
+      "iv": "uTKw2XZazEv9w77o",
+      "data": "6F/QfQLLolTcbXD8WxpklAUesb5xEOc8vOGReRtrs55XKSsa4KJcgyq4UOcd7FEdK/mcaC9TIwugskbPGFPOVnxCK72R9UYFj9oW1QYsdL0="
+    },
+    {
+      "nom": "Elfe6",
+      "salt": "BB0vAbE/LMUFDFtozxXT+A==",
+      "iv": "KAzvFQnsis06ou87",
+      "data": "33JYCl96DOsOTPyXzhYyRsgtLjNfFhWIZiewHnZSsewzHs7tHHtJmiq8RroNdi7L31p5I+9BTmPFfFsSZ6mLSZd1+5W2tLDAVPgqJlLiQc4="
+    },
+    {
+      "nom": "Elfe7",
+      "salt": "JdoAhlvhTYPxeoevADx29A==",
+      "iv": "Rsc3VzUw/58fJeVT",
+      "data": "DxzN/rBXDmg+Dc+pNtMQj30Ucq4D8jhm4XbnErNsqls4+6RztrbOOVvijO+SCKdemTVV4geCJnDppAPF6bXSZokzCW1/CWBuz9b6JykFH2A="
+    }
+  ]
+}
