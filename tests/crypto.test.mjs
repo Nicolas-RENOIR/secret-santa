@@ -9,7 +9,10 @@ import { mkdtempSync, writeFileSync, readFileSync, rmSync, existsSync } from 'no
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chiffrer, dechiffrer, normaliserCode, depuisBase64, TAILLE_BLOC } from '../js/crypto.js';
+import {
+  genererSel, deriverCle, chiffrerAvecCle, trouverParticipant, normaliserCode,
+  versBase64, depuisBase64, TAILLE_BLOC,
+} from '../js/crypto.js';
 
 if (!globalThis.crypto) globalThis.crypto = webcrypto; // Node 18
 
@@ -42,33 +45,50 @@ test('normaliserCode accepte les variantes de saisie', () => {
 });
 
 // ─── Chiffrement ───
-test('chiffrer puis déchiffrer avec le bon code', async () => {
-  const entree = await chiffrer('Elfe3', 'sapin-renne-flocon');
-  assert.equal(await dechiffrer('sapin-renne-flocon', entree), 'Elfe3');
+// Petit tirage fictif chiffré comme le fait le script (sel commun).
+async function tirageFictif(lignes) {
+  const sel = genererSel();
+  const participants = [];
+  for (const [nom, code, destinataire] of lignes) {
+    participants.push({ nom, ...(await chiffrerAvecCle(await deriverCle(code, sel), destinataire)) });
+  }
+  return { salt: versBase64(sel), participants };
+}
+
+const FICTIF = [
+  ['Elfe1', 'sapin-renne-flocon', 'Elfe3'],
+  ['Elfe2', 'etoile-cannelle-luge', 'Angélique'],
+  ['Elfe3', 'grelot-moufle-houx', 'Al'],
+];
+
+test('le code seul retrouve le participant et son destinataire', async () => {
+  const tirage = await tirageFictif(FICTIF);
+  for (const [nom, code, destinataire] of FICTIF) {
+    assert.deepEqual(await trouverParticipant(code, tirage), { nom, destinataire });
+  }
 });
 
 test('un mauvais code échoue proprement (null, pas d’exception)', async () => {
-  const entree = await chiffrer('Elfe3', 'sapin-renne-flocon');
-  assert.equal(await dechiffrer('sapin-renne-glacon', entree), null);
-  assert.equal(await dechiffrer('', entree), null);
-  assert.equal(await dechiffrer('   ', entree), null);
+  const tirage = await tirageFictif(FICTIF);
+  assert.equal(await trouverParticipant('sapin-renne-glacon', tirage), null);
+  assert.equal(await trouverParticipant('', tirage), null);
+  assert.equal(await trouverParticipant('   ', tirage), null);
 });
 
 test('les variantes de saisie du code sont acceptées', async () => {
-  const entree = await chiffrer('Elfe3', 'sapin-renne-flocon');
-  assert.equal(await dechiffrer('Sapin Renne  Flocon', entree), 'Elfe3');
-  assert.equal(await dechiffrer(' SAPIN-renne-flôcon ', entree), 'Elfe3');
+  const tirage = await tirageFictif(FICTIF);
+  assert.equal((await trouverParticipant('Sapin Renne  Flocon', tirage))?.nom, 'Elfe1');
+  assert.equal((await trouverParticipant(' SAPIN-renne-flôcon ', tirage))?.nom, 'Elfe1');
 });
 
 test('prénoms accentués et taille de texte chiffré constante', async () => {
-  const a = await chiffrer('Angélique', 'etoile-cannelle-luge');
-  const b = await chiffrer('Al', 'etoile-cannelle-luge');
-  assert.equal(await dechiffrer('etoile-cannelle-luge', a), 'Angélique');
-  assert.equal(depuisBase64(a.data).length, TAILLE_BLOC + 16);
-  assert.equal(depuisBase64(b.data).length, depuisBase64(a.data).length, 'la longueur ne doit pas trahir le prénom');
-  assert.equal(depuisBase64(a.salt).length, 16);
-  assert.equal(depuisBase64(a.iv).length, 12);
-  assert.notEqual(a.salt, b.salt, 'sel aléatoire');
+  const tirage = await tirageFictif(FICTIF);
+  assert.equal((await trouverParticipant('etoile-cannelle-luge', tirage))?.destinataire, 'Angélique');
+  const tailles = tirage.participants.map((p) => depuisBase64(p.data).length);
+  assert.deepEqual(new Set(tailles), new Set([TAILLE_BLOC + 16]), 'la longueur ne doit pas trahir le prénom');
+  assert.equal(depuisBase64(tirage.salt).length, 16);
+  for (const p of tirage.participants) assert.equal(depuisBase64(p.iv).length, 12);
+  assert.notEqual(tirage.participants[0].iv, tirage.participants[1].iv, 'IV aléatoires');
 });
 
 // ─── Script : tirage d'exemple ───
@@ -83,18 +103,17 @@ test('le script chiffre le CSV d’exemple sans rien révéler', async () => {
   for (const [, code] of lignes) assert.ok(!sortieConsole.includes(code), 'un code a été affiché');
 
   const json = JSON.parse(readFileSync(r.sortie, 'utf8'));
-  assert.equal(json.version, 1);
+  assert.equal(json.version, 2);
   assert.equal(json.budget, '15–20 €');
   assert.equal(json.date, '');
+  assert.equal(depuisBase64(json.salt).length, 16);
   assert.equal(json.participants.length, 7);
   const brut = JSON.stringify(json);
   for (const [, code] of lignes) assert.ok(!brut.includes(code), 'un code est en clair dans le JSON');
 
+  for (const p of json.participants) assert.deepEqual(Object.keys(p).sort(), ['data', 'iv', 'nom']);
   for (const [prenom, code, tirage] of lignes) {
-    const p = json.participants.find((x) => x.nom === prenom);
-    assert.ok(p, prenom);
-    assert.deepEqual(Object.keys(p).sort(), ['data', 'iv', 'nom', 'salt']);
-    assert.equal(await dechiffrer(code, p), tirage);
+    assert.deepEqual(await trouverParticipant(code, json), { nom: prenom, destinataire: tirage });
   }
 });
 

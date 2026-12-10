@@ -15,7 +15,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { webcrypto } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chiffrer, normaliserCode, TAILLE_BLOC } from '../js/crypto.js';
+import { genererSel, deriverCle, chiffrerAvecCle, versBase64, normaliserCode, TAILLE_BLOC } from '../js/crypto.js';
 
 if (!globalThis.crypto) globalThis.crypto = webcrypto; // Node 18
 
@@ -170,13 +170,16 @@ async function principal() {
   for (const a of avertissements) console.warn(`⚠️  ${a}`);
   if (problemes.length) throw new ErreurTirage(problemes);
 
+  // Un sel commun au tirage : le site retrouve le participant à partir du code seul.
+  const sel = genererSel();
   const participants = [];
   for (const l of lignes) {
-    participants.push({ nom: l.prenom, ...(await chiffrer(l.destinataire, l.code)) });
+    const cle = await deriverCle(l.code, sel, ['encrypt']);
+    participants.push({ nom: l.prenom, ...(await chiffrerAvecCle(cle, l.destinataire)) });
   }
   participants.sort((a, b) => a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base' }));
 
-  const json = { version: 1, budget: BUDGET, date: DATE, participants };
+  const json = { version: 2, budget: BUDGET, date: DATE, salt: versBase64(sel), participants };
   await mkdir(path.dirname(sortie), { recursive: true });
   await writeFile(sortie, JSON.stringify(json, null, 2) + '\n', 'utf8');
 

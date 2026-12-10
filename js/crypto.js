@@ -1,8 +1,13 @@
 // js/crypto.js — logique de chiffrement partagée entre le navigateur et Node (Web Crypto).
 //
-// PBKDF2-SHA-256 (600 000 itérations) → clé AES-GCM 256 bits.
-// Le prénom chiffré est complété à une longueur fixe pour que la taille
-// du texte chiffré ne trahisse pas la longueur du prénom tiré.
+// Un sel commun au tirage + le code de chaque participant → clé AES-GCM 256 bits
+// (PBKDF2-SHA-256, 600 000 itérations). Chaque participant a donc sa propre clé.
+// Comme le sel est commun, une seule dérivation suffit pour retrouver, à partir
+// du code seul, quel participant on est : le bon code est le seul qui déchiffre
+// une entrée (AES-GCM authentifie le message).
+//
+// Le prénom chiffré est complété à une longueur fixe pour que la taille du texte
+// chiffré ne trahisse pas la longueur du prénom tiré.
 
 export const ITERATIONS = 600_000;
 export const TAILLE_BLOC = 64; // octets chiffrés par participant, quel que soit le prénom
@@ -56,7 +61,13 @@ export function depuisBase64(b64) {
   return octets;
 }
 
-async function deriverCle(code, sel, usages) {
+/** Nouveau sel aléatoire de 16 octets. */
+export function genererSel() {
+  return webcrypto().getRandomValues(new Uint8Array(16));
+}
+
+/** Dérive la clé AES-GCM d'un code. `sel` : Uint8Array ou base64. */
+export async function deriverCle(code, sel, usages = ['encrypt', 'decrypt']) {
   const { subtle } = webcrypto();
   const base = await subtle.importKey(
     'raw',
@@ -66,7 +77,12 @@ async function deriverCle(code, sel, usages) {
     ['deriveKey'],
   );
   return subtle.deriveKey(
-    { name: 'PBKDF2', hash: 'SHA-256', salt: sel, iterations: ITERATIONS },
+    {
+      name: 'PBKDF2',
+      hash: 'SHA-256',
+      salt: typeof sel === 'string' ? depuisBase64(sel) : sel,
+      iterations: ITERATIONS,
+    },
     base,
     { name: 'AES-GCM', length: 256 },
     false,
@@ -89,37 +105,37 @@ function retirerComplement(octets) {
   return decodeur.decode(fin === -1 ? octets : octets.subarray(0, fin));
 }
 
-/** Chiffre `texte` avec `code`. Renvoie { salt, iv, data } en base64. */
-export async function chiffrer(texte, code) {
+/** Chiffre `texte` avec une clé dérivée. Renvoie { iv, data } en base64. */
+export async function chiffrerAvecCle(cle, texte) {
   const c = webcrypto();
-  if (!normaliserCode(code)) throw new Error('Code vide.');
-  const sel = c.getRandomValues(new Uint8Array(16));
   const iv = c.getRandomValues(new Uint8Array(12));
-  const cle = await deriverCle(code, sel, ['encrypt']);
   const chiffre = await c.subtle.encrypt({ name: 'AES-GCM', iv }, cle, completer(texte));
-  return {
-    salt: versBase64(sel),
-    iv: versBase64(iv),
-    data: versBase64(new Uint8Array(chiffre)),
-  };
+  return { iv: versBase64(iv), data: versBase64(new Uint8Array(chiffre)) };
 }
 
-/**
- * Déchiffre l'entrée { salt, iv, data } avec `code`.
- * Renvoie le texte clair, ou null si le code est faux (échec AES-GCM).
- */
-export async function dechiffrer(code, { salt, iv, data }) {
-  const c = webcrypto(); // une absence de Web Crypto doit remonter, pas passer pour un mauvais code
-  if (!normaliserCode(code)) return null;
+/** Déchiffre { iv, data } avec une clé. Renvoie le texte, ou null si ce n'est pas la bonne clé. */
+export async function dechiffrerAvecCle(cle, { iv, data }) {
+  const { subtle } = webcrypto();
   try {
-    const cle = await deriverCle(code, depuisBase64(salt), ['decrypt']);
-    const clair = await c.subtle.decrypt(
-      { name: 'AES-GCM', iv: depuisBase64(iv) },
-      cle,
-      depuisBase64(data),
-    );
+    const clair = await subtle.decrypt({ name: 'AES-GCM', iv: depuisBase64(iv) }, cle, depuisBase64(data));
     return retirerComplement(new Uint8Array(clair));
   } catch {
     return null;
   }
+}
+
+/**
+ * Retrouve le participant correspondant à `code` dans le tirage chiffré
+ * ({ salt, participants: [{ nom, iv, data }] }).
+ * Renvoie { nom, destinataire }, ou null si aucun participant n'a ce code.
+ */
+export async function trouverParticipant(code, tirage) {
+  webcrypto(); // une absence de Web Crypto doit remonter, pas passer pour un mauvais code
+  if (!normaliserCode(code)) return null;
+  const cle = await deriverCle(code, tirage.salt, ['decrypt']);
+  for (const p of tirage.participants) {
+    const destinataire = await dechiffrerAvecCle(cle, p);
+    if (destinataire !== null) return { nom: p.nom, destinataire };
+  }
+  return null;
 }

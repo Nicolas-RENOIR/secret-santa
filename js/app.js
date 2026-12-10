@@ -1,7 +1,10 @@
 // js/app.js — écrans, connexion, déchiffrement, enchaînement des animations.
-// Rien n'est stocké : ni le code, ni le résultat (seul le fait d'avoir vu l'intro l'est, pour la session).
+//
+// Le code seul suffit : il identifie le participant et révèle son destinataire.
+// Une fois la roue tournée, le résultat est gardé dans le localStorage de
+// l'appareil : en revenant, on retombe directement sur sa carte.
 
-import { dechiffrer, cryptoDisponible } from './crypto.js';
+import { trouverParticipant, cryptoDisponible } from './crypto.js';
 import { Roue } from './wheel.js';
 import { demarrerCiel, creerGuirlande, creerConfettis, son } from './effects.js';
 
@@ -9,26 +12,19 @@ const $ = (sel) => document.querySelector(sel);
 const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const CLE_INTRO = 'secret-santa:intro-vue';
-const ICONES = ['ico-boule', 'ico-etoile', 'ico-cadeau', 'ico-moufle', 'ico-cloche', 'ico-sucre', 'ico-flocon', 'ico-bonnet'];
+const CLE_RESULTAT = 'secret-santa:resultat';
+const DUREE_INTRO = 8600;
 
 const etat = {
   donnees: null,
   joueur: null,
-  destinataire: null, // en mémoire uniquement
+  destinataire: null,
   occupe: false,
 };
 
 let guirlande, confettis, roue;
 
 /* ─────────── Utilitaires ─────────── */
-
-function lireSession(cle) {
-  try { return sessionStorage.getItem(cle); } catch { return null; }
-}
-function ecrireSession(cle, valeur) {
-  try { sessionStorage.setItem(cle, valeur); } catch { /* navigation privée stricte : tant pis */ }
-}
 
 function annoncer(texte) {
   const zone = $('#annonce');
@@ -38,7 +34,7 @@ function annoncer(texte) {
 
 function rejouerClasse(element, classe) {
   element.classList.remove(classe);
-  void element.offsetWidth; // force le redémarrage de l'animation
+  void element.getBoundingClientRect(); // force le redémarrage de l'animation
   element.classList.add(classe);
 }
 
@@ -62,19 +58,51 @@ function montrerEcran(id) {
   if (cible) setTimeout(() => cible.focus({ preventScroll: true }), reduit ? 50 : 500);
 }
 
+function insererPereNoel(conteneur) {
+  conteneur.prepend($('#tpl-pere-noel').content.cloneNode(true));
+}
+
+/* ─────────── Mémoire du résultat (localStorage) ─────────── */
+
+function lireResultat(donnees) {
+  try {
+    const r = JSON.parse(localStorage.getItem(CLE_RESULTAT));
+    // Le sel identifie le tirage : si le tirage a été refait, on oublie l'ancien résultat.
+    if (r && r.sel === donnees.salt && typeof r.destinataire === 'string'
+        && donnees.participants.some((p) => p.nom === r.joueur)) {
+      return r;
+    }
+  } catch { /* stockage indisponible ou illisible */ }
+  return null;
+}
+
+function ecrireResultat() {
+  try {
+    localStorage.setItem(CLE_RESULTAT, JSON.stringify({
+      sel: etat.donnees.salt,
+      joueur: etat.joueur,
+      destinataire: etat.destinataire,
+    }));
+  } catch { /* navigation privée stricte : tant pis */ }
+}
+
+function effacerResultat() {
+  try { localStorage.removeItem(CLE_RESULTAT); } catch { /* rien */ }
+}
+
 /* ─────────── Données ─────────── */
 
 async function chargerDonnees() {
   const reponse = await fetch('data/tirage.json', { cache: 'no-cache' });
   if (!reponse.ok) throw new Error(`HTTP ${reponse.status}`);
   const json = await reponse.json();
-  if (!json || !Array.isArray(json.participants) || json.participants.length < 2) {
+  if (!json || typeof json.salt !== 'string' || !Array.isArray(json.participants) || json.participants.length < 2) {
     throw new Error('Format inattendu');
   }
   return json;
 }
 
-/* ─────────── 1. Intro ─────────── */
+/* ─────────── 1. Intro (à chaque visite) ─────────── */
 
 function preparerTitre() {
   const titre = $('#titre-intro');
@@ -113,7 +141,7 @@ function jouerIntro() {
         terminer();
       }
     };
-    const minuteur = setTimeout(terminer, 6000);
+    const minuteur = setTimeout(terminer, DUREE_INTRO);
     ecran.addEventListener('pointerdown', terminer);
     document.addEventListener('keydown', clavier);
     $('#btn-passer').addEventListener('click', terminer);
@@ -125,35 +153,6 @@ function jouerIntro() {
 }
 
 /* ─────────── 2. Connexion ─────────── */
-
-function construireChips(participants) {
-  const conteneur = $('#chips');
-  conteneur.replaceChildren();
-  participants.forEach((p, i) => {
-    const label = document.createElement('label');
-    label.className = 'chip';
-    const input = document.createElement('input');
-    input.type = 'radio';
-    input.name = 'prenom';
-    input.value = p.nom;
-    const corps = document.createElement('span');
-    corps.className = 'chip-corps';
-    corps.style.setProperty('--i', i);
-    corps.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#${ICONES[i % ICONES.length]}"/></svg>`;
-    corps.append(document.createTextNode(p.nom));
-    label.append(input, corps);
-    conteneur.appendChild(label);
-    // Au doigt ou à la souris, on enchaîne sur le code ; au clavier, on laisse
-    // les flèches naviguer entre les prénoms.
-    let viaPointeur = false;
-    label.addEventListener('pointerdown', () => { viaPointeur = true; });
-    input.addEventListener('change', () => {
-      afficherMessage('');
-      if (viaPointeur) $('#code').focus({ preventScroll: true });
-      viaPointeur = false;
-    });
-  });
-}
 
 function afficherMessage(texte) {
   $('#message').textContent = texte;
@@ -175,13 +174,13 @@ function secouerCarte() {
   ], { duration: 550, easing: 'ease-out' });
 }
 
-function humeurLutin(humeur, duree = 900) {
-  const lutin = $('#lutin');
-  lutin.classList.remove('fouille', 'non', 'joie');
+function humeurPereNoel(humeur, duree = 900) {
+  const pn = $('#pn-carte');
+  pn.classList.remove('fouille', 'non', 'joie');
   if (!humeur) return;
-  void lutin.getBoundingClientRect();
-  lutin.classList.add(humeur);
-  if (duree) setTimeout(() => lutin.classList.remove(humeur), duree);
+  void pn.getBoundingClientRect();
+  pn.classList.add(humeur);
+  if (duree) setTimeout(() => pn.classList.remove(humeur), duree);
 }
 
 function erreurChargement(texte) {
@@ -195,37 +194,29 @@ async function surConnexion(evenement) {
   evenement.preventDefault();
   if (etat.occupe || !etat.donnees) return;
 
-  const form = evenement.currentTarget;
-  const choix = form.querySelector('input[name="prenom"]:checked');
   const champ = $('#code');
   const bouton = $('#btn-decouvrir');
   rejouerClasse(bouton, 'rebond');
 
-  if (!choix) {
-    afficherMessage('Choisis d’abord ton prénom 🎄');
-    secouerCarte();
-    form.querySelector('input[name="prenom"]')?.focus();
-    return;
-  }
   if (!champ.value.trim()) {
     afficherMessage('N’oublie pas ton code secret 🔑');
+    son.erreur();
     secouerCarte();
     champ.focus();
     return;
   }
 
-  const participant = etat.donnees.participants.find((p) => p.nom === choix.value);
   etat.occupe = true;
   afficherMessage('');
   bouton.disabled = true;
   $('#attente').hidden = false;
-  humeurLutin('fouille', 0);
+  humeurPereNoel('fouille', 0);
 
   const debut = performance.now();
   let resultat = null;
   let panne = false;
   try {
-    resultat = await dechiffrer(champ.value, participant);
+    resultat = await trouverParticipant(champ.value, etat.donnees);
   } catch {
     panne = true;
   }
@@ -236,10 +227,11 @@ async function surConnexion(evenement) {
   etat.occupe = false;
 
   if (!resultat) {
-    humeurLutin('non');
+    humeurPereNoel('non');
+    son.erreur();
     afficherMessage(panne
-      ? 'Oups, ce navigateur ne sait pas ouvrir la lettre du lutin. Essaie avec un autre navigateur 🧝'
-      : 'Oups, le lutin ne reconnaît pas ce code 🧝');
+      ? 'Oups, ce navigateur ne sait pas ouvrir la lettre du Père Noël. Essaie avec un autre navigateur 🎅'
+      : 'Oups, le Père Noël ne reconnaît pas ce code 🎅');
     secouerCarte();
     champ.focus();
     champ.select();
@@ -247,10 +239,11 @@ async function surConnexion(evenement) {
   }
 
   champ.value = '';
-  etat.joueur = participant.nom;
-  etat.destinataire = resultat;
-  humeurLutin('joie', 800);
-  await attendre(reduit ? 100 : 650);
+  etat.joueur = resultat.nom;
+  etat.destinataire = resultat.destinataire;
+  humeurPereNoel('joie', 800);
+  son.grelots();
+  await attendre(reduit ? 100 : 750);
   preparerRoue();
   montrerEcran('roue');
 }
@@ -274,7 +267,6 @@ function preparerRoue() {
   const bouton = $('#btn-tourner');
   bouton.disabled = false;
   bouton.querySelector('.btn-texte').textContent = 'Faire tourner';
-  $('#astuce-son').hidden = son.actif;
 }
 
 async function surTourner() {
@@ -287,6 +279,7 @@ async function surTourner() {
 
   await roue.tournerVers(etat.destinataire);
 
+  ecrireResultat();
   son.carillon();
   try { navigator.vibrate?.([40, 60, 90]); } catch { /* pas de vibration */ }
   roue.surligner(etat.destinataire);
@@ -327,20 +320,13 @@ function lancerRevelation() {
   setTimeout(() => annoncer(message), 3000);
 }
 
-/* ─────────── Son ─────────── */
-
-function initSon() {
-  const bouton = $('#btn-son');
-  bouton.addEventListener('click', () => {
-    const actif = !son.actif;
-    son.definir(actif);
-    bouton.setAttribute('aria-pressed', String(actif));
-    const libelle = actif ? 'Couper le son' : 'Activer le son';
-    bouton.setAttribute('aria-label', libelle);
-    bouton.title = libelle;
-    $('#astuce-son').hidden = actif;
-    rejouerClasse(bouton, 'rebond');
-  });
+function changerDeCode() {
+  effacerResultat();
+  confettis.arreter();
+  etat.joueur = null;
+  etat.destinataire = null;
+  afficherMessage('');
+  montrerEcran('connexion');
 }
 
 /* ─────────── Démarrage ─────────── */
@@ -351,7 +337,14 @@ async function demarrer() {
   confettis = creerConfettis($('#canvas-confettis'));
   roue = new Roue($('#roue-svg'), { reduit, onTic: () => son.tic() });
   preparerTitre();
-  initSon();
+  insererPereNoel($('#pn-intro'));
+  insererPereNoel($('#pn-carte'));
+  insererPereNoel($('#pn-revelation'));
+
+  // Son toujours actif : débloqué dès le premier geste (exigence des navigateurs).
+  for (const type of ['pointerdown', 'touchend', 'click', 'keydown']) {
+    document.addEventListener(type, () => son.deverrouiller(), { capture: true, passive: true });
+  }
 
   $('#form-connexion').addEventListener('submit', surConnexion);
   $('#btn-tourner').addEventListener('click', surTourner);
@@ -359,27 +352,40 @@ async function demarrer() {
     rejouerClasse($('#btn-revoir'), 'rebond');
     lancerRevelation();
   });
+  $('#btn-changer').addEventListener('click', changerDeCode);
 
   const chargement = chargerDonnees().then(
     (donnees) => {
       etat.donnees = donnees;
-      construireChips(donnees.participants);
+      if (!cryptoDisponible()) {
+        erreurChargement('Ce navigateur ne permet pas d’ouvrir les lettres du Père Noël. Ouvre le lien dans Safari, Chrome ou Firefox à jour 🎄');
+      }
+      return donnees;
     },
-    () => erreurChargement('Le lutin n’arrive pas à ouvrir la liste des participants 😢 Recharge la page dans un instant.'),
+    () => {
+      erreurChargement('Le Père Noël n’arrive pas à ouvrir sa liste 😢 Recharge la page dans un instant.');
+      return null;
+    },
   );
 
-  if (!cryptoDisponible()) {
-    chargement.then(() => erreurChargement('Ce navigateur ne permet pas d’ouvrir les lettres du lutin. Ouvre le lien dans Safari, Chrome ou Firefox à jour 🎄'));
-  }
-
-  if (!reduit && !lireSession(CLE_INTRO)) {
-    await jouerIntro();
-    ecrireSession(CLE_INTRO, '1');
-  } else {
+  if (reduit) {
     $('#ecran-intro').hidden = true;
+  } else {
+    await jouerIntro();
   }
   guirlande.allumer({ instant: reduit });
-  $('#btn-son').hidden = false;
+
+  // Déjà tiré sur cet appareil ? On retourne directement à sa carte.
+  const donnees = await chargement;
+  const memoire = donnees && lireResultat(donnees);
+  if (memoire) {
+    etat.joueur = memoire.joueur;
+    etat.destinataire = memoire.destinataire;
+    montrerEcran('revelation');
+    await attendre(reduit ? 0 : 350);
+    lancerRevelation();
+    return;
+  }
   montrerEcran('connexion');
 }
 

@@ -1,49 +1,43 @@
 {
-  "version": 1,
+  "version": 2,
   "budget": "15–20 €",
   "date": "",
+  "salt": "lLc1ESLD+EuA1C+ZIRRTbw==",
   "participants": [
     {
       "nom": "Angélique",
-      "salt": "sJZXHJrpZC0Op3p+N/LDqg==",
-      "iv": "h106I1/AdTv30c7X",
-      "data": "qTVwqoicZev6jZIofxG991KdiLIP9GuTtbDyn+82DHfdZIsJSjZjq4Z+EJOKkpbFUVaLg6XcqbYqEyXFCRCwrrlkwH+4ViIIpzTgzFMW+A0="
+      "iv": "fEZ8BamLByEkQMIQ",
+      "data": "cRK33UXOQj+lPPXIxTAjr98CwvCxmR/gxS//ToPQ6qpp98mESflEczngnQDzU9nqpWXDKBwjA1i0aJ7cwxzTyNFSILPDCe5j2qid9dvvQIs="
     },
     {
       "nom": "Camille",
-      "salt": "nhEyPmxJ9qcxWvN1scoWpw==",
-      "iv": "Z1pQbs1S9ib4WA/l",
-      "data": "b4Ax9VQ+BG8QXqRqo+z5MWJpP7FMDaoAv6Mi9dhc6wVdh1Six0s9OzyoHq53k+JBiyg5xMAktU5xn6+IbZ7a0+9Q4DjV8y8ECVaTOWwYm8c="
+      "iv": "vWggYyHhgN666Swq",
+      "data": "5DpeJLP7LKK1oab0qIaR268MP0oKKdiFkwmNrBJoZQ5dAlSc9rfyDJVf+0sINWqnf+KzPMs53hdT44vvP2WCthRkTWC8uUy+opg4uWHlK4E="
     },
     {
       "nom": "Gianni",
-      "salt": "lM+K8JEBXXva/a+n96Agaw==",
-      "iv": "2SvhJZeD8HcuLoJj",
-      "data": "H+yZHDp4L++tVl7t+mp0d6ohSRYmwEFG8TY5SsbATD8D+PaQoVM00dui6yeDpnCrdu0F65CVfRacO1MCqISo/N0dCPUys6881m1Ui8VJkEw="
+      "iv": "sMncHUBzr11v9NgE",
+      "data": "pAJ5BkgEQJ+jzfqZ8bMv58HMekhUrq5VJoJkPRpwXLlu0kWnixi1WfM1LKe2uNv5YlakbszujJTV9qwt9L+cV+1u+sZ43pX8UqPF2v7Wulg="
     },
     {
       "nom": "Louis",
-      "salt": "wQwUfGpzf5Sr9+F9Dvk3Zg==",
-      "iv": "CKarV2faqE9+K9Sn",
-      "data": "73Q/Dzx7Cra5xNDPxxjvv7dBEkLy6ksQDntZsawVEQuPwTIK4bBEPq80aHdWBN7RByVEI8rwPo8ybG41kFdqEsj8Ida1I09cvhz2D3EfLJo="
+      "iv": "es8DoynonI4sOKhd",
+      "data": "qwCq7p2RM2L8/sWIt2mj5vn6NSAZ4veRLzPtEHhJkV9QsNMFfVfXEoWbQhxj4iFx3BV1nzvplmCHfRbDR5JarXm2BpPTS9gtI3NJ4AJ9GVI="
     },
     {
       "nom": "Nicolas",
-      "salt": "ba2/HOOWsOUTWsx6I1IrUQ==",
-      "iv": "erPjnGPSJmBg8nq/",
-      "data": "PaNUkSS+LnOE7GlbRa5P9AItZUP7oRJHzvxxnK+99DNqoRsq+klaRmhzUplI2Am+oj28YbCNMksVpwAkgAfjV9G0yw2VsA0hyIl6ufYnG7o="
+      "iv": "fIyFuQKd99rjysMi",
+      "data": "kHxy4xEs3BRJ0N4cxyAmQqUY6+ry/23GSMpiDopyQ18ENrMfvdUpeODgcGedv39UzR0BhwmcB0TsBPwkff61MXDvPJqXJD4G2O7LeU/eWrs="
     },
     {
       "nom": "Pierre",
-      "salt": "h619G4KBnpAlBk343b3suQ==",
-      "iv": "gch1hwhjoYm5Liam",
-      "data": "6rMs+hHcp/EwGqo7GYqg6/aVcqsAw4IcWgWwucnPeYB5913VCLZGavstcy14PqoMEglKOlDQIafGNPgXEhUvQpdZjdiHYksDgslPhm2nvJA="
+      "iv": "PnWjebfjilyqVXqP",
+      "data": "fu9Ww5vB/KuKXtuMWA7NuplEWKQaIVfpMiBSr0kn3NUWaX4lYlfcS8yzwRffpQmB2yjOqnC8XSWvXUProgau8mTQZQGgOXaJs4kFuAYOmHY="
     },
     {
       "nom": "Tania",
-      "salt": "KIIGLkGEGiKNteu5kC0e/Q==",
-      "iv": "rdCZSScKEcPJZ53h",
-      "data": "hFvkZEh5fSKD7P2owX6rtJSw9DbOqSHKfnvrO4iD/Y2wQio70C6nPgtTVFCFIeoUd6LFlRILSSR/xYU/t9raUd8dStzuAGKUfXgWCbVBg80="
+      "iv": "zV4EhBeaiAZooeYp",
+      "data": "bZ0wk/kdaUNQacQZqkxO5IddLg9/WOKIkRmWZyJHb155gatJeME4vYuXDA++LeqHWh82xJJiuY1DhvxlDkCd+KdRML8hPScnPWzCueWr7vg="
     }
   ]
 }

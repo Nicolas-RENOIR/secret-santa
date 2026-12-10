@@ -420,22 +420,16 @@ export function creerConfettis(canvas) {
 }
 
 /* ═════════════ Sons (Web Audio, aucun fichier) ═════════════ */
+// Le son est toujours actif. Les navigateurs exigent un geste de l'utilisateur
+// avant de jouer du son : le contexte audio est créé au premier toucher / clic /
+// touche (voir son.deverrouiller), et les sons demandés avant restent muets.
 
 let audio = null;
 let maitre = null;
-let sonActif = false;
 
 function contexte() {
-  if (!sonActif) return null;
-  if (!audio) {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return null;
-    audio = new AC();
-    maitre = audio.createGain();
-    maitre.gain.value = 0.5;
-    maitre.connect(audio.destination);
-  }
-  if (audio.state === 'suspended') audio.resume();
+  if (!audio) return null;
+  if (audio.state !== 'running') audio.resume().catch(() => {});
   return audio;
 }
 
@@ -455,15 +449,37 @@ function cloche(c, frequence, debut, duree, volume) {
   }
 }
 
+function note(c, type, f0, f1, debut, duree, volume) {
+  const o = c.createOscillator();
+  const v = c.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(f0, debut);
+  if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, debut + duree);
+  v.gain.setValueAtTime(0.0001, debut);
+  v.gain.exponentialRampToValueAtTime(volume, debut + 0.01);
+  v.gain.exponentialRampToValueAtTime(0.0001, debut + duree);
+  o.connect(v).connect(maitre);
+  o.start(debut);
+  o.stop(debut + duree + 0.05);
+}
+
 export const son = {
-  get actif() {
-    return sonActif;
-  },
-  /** À appeler depuis un geste de l'utilisateur (exigence iOS). */
-  definir(actif) {
-    sonActif = actif;
-    const c = contexte();
-    if (c) cloche(c, 1568, c.currentTime + 0.02, 0.5, 0.12);
+  /** À appeler depuis un geste de l'utilisateur (exigence des navigateurs, iOS compris). */
+  deverrouiller() {
+    if (!audio) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audio = new AC();
+      maitre = audio.createGain();
+      maitre.gain.value = 0.5;
+      maitre.connect(audio.destination);
+      // Un son vide joué pendant le geste débloque l'audio sur iOS.
+      const vide = audio.createBufferSource();
+      vide.buffer = audio.createBuffer(1, 1, 22050);
+      vide.connect(audio.destination);
+      vide.start(0);
+    }
+    if (audio.state !== 'running') audio.resume().catch(() => {});
   },
   tic() {
     const c = contexte();
@@ -484,6 +500,25 @@ export const son = {
     o.start(t);
     o.stop(t + 0.06);
   },
+  /** Grelots de traîneau : le bon code est accepté. */
+  grelots() {
+    const c = contexte();
+    if (!c) return;
+    const t = c.currentTime + 0.02;
+    for (let i = 0; i < 14; i++) {
+      cloche(c, hasard(2400, 3800), t + i * 0.055 + hasard(0, 0.02), 0.35, 0.05);
+    }
+    cloche(c, 1568, t + 0.1, 1.2, 0.1);
+    cloche(c, 2093, t + 0.32, 1.4, 0.1);
+  },
+  /** Petit « bloup » doux : mauvais code. */
+  erreur() {
+    const c = contexte();
+    if (!c) return;
+    const t = c.currentTime + 0.01;
+    note(c, 'triangle', 420, 390, t, 0.16, 0.16);
+    note(c, 'triangle', 330, 260, t + 0.15, 0.3, 0.16);
+  },
   carillon() {
     const c = contexte();
     if (!c) return;
@@ -495,17 +530,7 @@ export const son = {
     const c = contexte();
     if (!c) return;
     const t = c.currentTime + 0.01;
-    const o = c.createOscillator();
-    const v = c.createGain();
-    o.type = 'sine';
-    o.frequency.setValueAtTime(260, t);
-    o.frequency.exponentialRampToValueAtTime(980, t + 0.12);
-    v.gain.setValueAtTime(0.0001, t);
-    v.gain.exponentialRampToValueAtTime(0.25, t + 0.01);
-    v.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
-    o.connect(v).connect(maitre);
-    o.start(t);
-    o.stop(t + 0.2);
+    note(c, 'sine', 260, 980, t, 0.18, 0.25);
     [2093, 2637, 3136, 4186, 3136, 4186].forEach((f, i) => cloche(c, f, t + 0.15 + i * 0.07, 0.9, 0.07));
   },
 };

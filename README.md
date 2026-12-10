@@ -1,6 +1,6 @@
-# 🎁 Secret Santa : le grand tirage des lutins
+# 🎅 Secret Santa : le grand tirage du Père Noël
 
-Site statique (HTML + CSS + JavaScript, sans framework ni dépendance) pour révéler à chaque participant la personne à qui il offre un cadeau. Le tirage est **déjà fait** : le site ne fait que **déchiffrer** le résultat de chacun avec son code secret, puis le révèle avec une roue et un cadeau animés.
+Site statique (HTML + CSS + JavaScript, sans framework ni dépendance) pour révéler à chaque participant la personne à qui il offre un cadeau. Le tirage est **déjà fait** : chaque participant entre simplement **son code secret**, et le site, guidé par le Père Noël, le reconnaît, déchiffre son résultat et le révèle avec une roue et un cadeau animés.
 
 - 7 participants, budget **15–20 €**
 - Hébergement gratuit sur **GitHub Pages**, sans étape de build
@@ -22,8 +22,8 @@ Angélique;sapin-renne-flocon;Bastien
 …
 ```
 
-- `prenom` : le participant (tel qu'il apparaîtra sur le site)
-- `code` : son code secret, 3 mots en minuscules, sans accents, séparés par des tirets
+- `prenom` : le participant (tel qu'il apparaîtra sur le site : accueil, roue)
+- `code` : son code secret, 3 mots en minuscules, sans accents, séparés par des tirets. **Chaque code doit être unique** : c'est lui qui identifie le participant.
 - `tirage` : la personne à qui il offre un cadeau
 
 > 🤫 Tu participes aussi ? N'ouvre pas ce fichier et ne regarde pas le contenu de `data/tirage.json`. Le script ne t'affichera jamais le tirage.
@@ -79,7 +79,7 @@ Après une à deux minutes, le site est en ligne à l'adresse `https://<ton-comp
 
 ### 7. Partager
 
-Envoie le lien dans le groupe (l'aperçu WhatsApp affiche un joli titre), puis **envoie à chacun son code en privé**.
+Envoie le lien dans le groupe (l'aperçu WhatsApp affiche un joli titre), puis **envoie à chacun son code en privé**. Il n'y a pas de prénom à choisir : le code suffit.
 
 > Besoin de refaire le tirage ? Remplace `secret/tirage.csv`, relance le script, commite le nouveau `data/tirage.json`.
 
@@ -94,7 +94,7 @@ node scripts/chiffrer.mjs exemples/tirage.exemple.csv   # régénère data/tirag
 python3 -m http.server 8000                              # puis ouvre http://localhost:8000
 ```
 
-Codes d'exemple :
+Codes d'exemple (le code suffit, le site retrouve le prénom tout seul) :
 
 | Prénom | Code                      |
 |--------|---------------------------|
@@ -118,21 +118,23 @@ La saisie est tolérante : `Sapin Renne  Flocon` ou ` SAPIN-renne-flôcon ` fonc
 node tests/crypto.test.mjs
 ```
 
-Ils vérifient le chiffrement et le déchiffrement, le rejet d'un mauvais code, les variantes de saisie, et la validation du script sur des CSV invalides générés à la volée. Ils n'utilisent que des données fictives.
+Ils vérifient que le code seul retrouve le bon participant et son destinataire, le rejet d'un mauvais code, les variantes de saisie, et la validation du script sur des CSV invalides générés à la volée. Ils n'utilisent que des données fictives.
+
+Pour revoir le parcours depuis le début après un tirage, utilise le lien « Ce n'est pas toi ? Entrer un autre code » sous la carte (ou vide le stockage du site dans le navigateur).
 
 ---
 
 ## 🔐 Comment ça marche
 
-Pour chaque participant, `scripts/chiffrer.mjs` :
+Le script `scripts/chiffrer.mjs` :
 
-1. normalise son code (minuscules, sans accents, espaces → tirets) ;
-2. dérive une clé avec **PBKDF2-SHA-256, 600 000 itérations**, sel aléatoire de 16 octets ;
+1. tire un **sel aléatoire de 16 octets**, commun à tout le tirage ;
+2. pour chaque participant, normalise son code (minuscules, sans accents, espaces → tirets) et dérive **sa propre clé** avec **PBKDF2-SHA-256, 600 000 itérations** ;
 3. chiffre le prénom tiré en **AES-GCM 256 bits** (IV aléatoire de 12 octets). Le prénom est complété à une longueur fixe, pour que la taille du message chiffré ne trahisse pas la longueur du prénom.
 
-Le navigateur refait exactement la même chose avec Web Crypto (`js/crypto.js` est partagé entre Node et le navigateur). Avec un mauvais code, le déchiffrement AES-GCM échoue et le lutin répond gentiment qu'il ne reconnaît pas le code.
+Dans le navigateur, `js/crypto.js` (partagé avec Node) dérive la clé du code saisi une seule fois, puis essaie de déchiffrer chaque entrée : seule celle du participant s'ouvre, ce qui révèle à la fois qui il est et à qui il offre un cadeau. Avec un mauvais code, aucune entrée ne s'ouvre et le Père Noël répond gentiment qu'il ne reconnaît pas le code.
 
-Rien n'est stocké dans le navigateur : ni le code, ni le résultat. Recharger la page oblige à se reconnecter. Seul le fait d'avoir déjà vu l'intro est mémorisé pour la session.
+Une fois la roue tournée, le résultat est gardé dans le `localStorage` de l'appareil : en revenant sur le site, on voit l'intro puis on retombe directement sur sa carte. Le lien « Ce n'est pas toi ? » efface ce souvenir (pratique sur un téléphone partagé). Si le tirage est refait, l'ancien souvenir est ignoré automatiquement. Le code, lui, n'est jamais stocké.
 
 💡 Choisis des codes variés : ce sont eux qui protègent le tirage. Un participant très curieux pourrait essayer de deviner les codes des autres hors ligne si tous les mots viennent d'une petite liste.
 
@@ -140,11 +142,12 @@ Rien n'est stocké dans le navigateur : ni le code, ni le résultat. Recharger l
 
 ## 🎨 Détails
 
-- Intro animée (une fois par session, passable d'un tap) : nuit étoilée, neige en 3 couches avec parallaxe et vent, guirlande qui s'allume ampoule par ampoule, titre en lettres-flocons, sapin qui pousse et se décore, cadeaux qui rebondissent.
-- Connexion façon étiquette de cadeau, avec un lutin qui fouille sa hotte pendant le déchiffrement.
-- Roue sucre d'orge avec chenillard d'ampoules, pointeur étoile, ralentissement quartique, tic-tac et carillon générés en Web Audio (son coupé par défaut, bouton en haut à droite), vibration à l'arrêt sur mobile.
-- Révélation : le ruban se dénoue, le couvercle saute, la carte sort en tournoyant, avec confettis et pluie d'étoiles.
-- `prefers-reduced-motion` respecté : pas de neige ni de grosses animations, la roue va directement au résultat.
+- Intro animée, jouée à chaque visite (passable d'un tap) : nuit étoilée, neige en 3 couches avec parallaxe et vent, guirlande qui s'allume ampoule par ampoule, titre en lettres-flocons, sapin qui pousse et se décore, cadeaux qui rebondissent, puis le Père Noël arrive, fait coucou et invite à entrer son code.
+- Connexion façon étiquette de cadeau, avec le Père Noël qui dépasse de la carte, salue, fouille sa hotte pendant le déchiffrement et secoue la tête si le code est faux.
+- Roue sucre d'orge avec chenillard d'ampoules, pointeur étoile, ralentissement quartique, vibration à l'arrêt sur mobile.
+- Révélation : le ruban se dénoue, le couvercle saute, la carte sort en tournoyant, avec confettis et pluie d'étoiles, sous l'œil du Père Noël.
+- Son toujours actif, généré en Web Audio (grelots, tic-tac de la roue, carillon). Les navigateurs n'autorisent le son qu'après un premier toucher : il démarre donc au premier geste. Sur iPhone, le mode silencieux coupe le son.
+- `prefers-reduced-motion` respecté : pas d'intro ni de neige, la roue va directement au résultat.
 - Accessible au clavier, focus visibles, résultat annoncé aux lecteurs d'écran.
 
 ## 📁 Structure

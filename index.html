@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Secret Santa 🎁 Le grand tirage des lutins</title>
-  <meta name="description" content="Entre ton code secret, fais tourner la roue magique et découvre à qui tu offres un cadeau cette année !">
+  <title>Secret Santa 🎅 Le grand tirage du Père Noël</title>
+  <meta name="description" content="Le Père Noël t’attend : entre ton code secret, fais tourner la roue magique et découvre à qui tu offres un cadeau cette année !">
   <meta name="theme-color" content="#0b1a33">
   <meta name="color-scheme" content="dark">
 
   <!-- Aperçu de lien (WhatsApp, Messenger…) -->
   <meta property="og:type" content="website">
   <meta property="og:locale" content="fr_FR">
-  <meta property="og:title" content="🎁 Secret Santa : le grand tirage des lutins">
-  <meta property="og:description" content="Entre ton code secret, fais tourner la roue magique et découvre à qui tu offres un cadeau cette année ! 🎄✨">
+  <meta property="og:title" content="🎅 Secret Santa : le grand tirage du Père Noël">
+  <meta property="og:description" content="Ho ho ho ! Entre ton code secret, fais tourner la roue magique et découvre à qui tu offres un cadeau cette année 🎁✨">
   <meta name="twitter:card" content="summary">
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='9' y='28' width='46' height='30' rx='4' fill='%23d7263d'/%3E%3Crect x='5' y='20' width='54' height='12' rx='3' fill='%23b01e33'/%3E%3Crect x='28' y='20' width='8' height='38' fill='%23f2c14e'/%3E%3Cpath d='M32 20c-5-11-19-12-17-3 1 5 11 4 17 3zm0 0c5-11 19-12 17-3-1 5-11 4-17 3z' fill='%23f2c14e'/%3E%3C/svg%3E">
@@ -105,24 +105,12 @@
     <svg id="guirlande-svg" class="guirlande-svg"></svg>
   </header>
 
-  <button id="btn-son" class="btn-son" type="button" aria-pressed="false" aria-label="Activer le son" title="Activer le son" hidden>
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/>
-      <g class="son-on" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-        <path d="M15.5 9a4 4 0 010 6"/><path d="M18 6.5a7.5 7.5 0 010 11"/>
-      </g>
-      <g class="son-off" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-        <path d="M16 9.5l5 5M21 9.5l-5 5"/>
-      </g>
-    </svg>
-  </button>
-
   <main>
     <!-- ═════════ 1. Intro ═════════ -->
     <section id="ecran-intro" class="ecran ecran-intro" aria-label="Introduction">
       <div class="contenu intro-contenu">
         <h1 class="titre" id="titre-intro" aria-label="Secret Santa"></h1>
-        <p class="sous-titre">Le grand tirage des lutins</p>
+        <p class="sous-titre">Le grand tirage du Père Noël</p>
         <div class="sapin-scene">
           <svg class="sapin" viewBox="0 0 240 300" aria-hidden="true">
             <defs>
@@ -182,7 +170,7 @@
                 <rect x="20" y="-7" width="6" height="41" fill="#f2c14e"/>
                 <path d="M23 -7 C14 -18 6 -12 12 -8 C15 -6 20 -7 23 -7Z M23 -7 C32 -18 40 -12 34 -8 C31 -6 26 -7 23 -7Z" fill="#f2c14e"/>
               </g></g>
-              <g transform="translate(162 258)"><g class="cadeau-chute" style="--i:1">
+              <g transform="translate(134 258)"><g class="cadeau-chute" style="--i:1">
                 <rect x="0" y="0" width="42" height="28" rx="3" fill="#f4b6c2"/>
                 <rect x="-3" y="-6" width="48" height="9" rx="3" fill="#e88fa3"/>
                 <rect x="18" y="-6" width="6" height="34" fill="#8c1c2b"/>
@@ -197,6 +185,9 @@
               </g></g>
             </g>
           </svg>
+          <div class="pn-intro" id="pn-intro">
+            <p class="bulle"><strong>Ho ho ho&nbsp;!</strong> Entre ton code secret pour découvrir à qui tu offres un cadeau&nbsp;🎁</p>
+          </div>
         </div>
       </div>
       <button class="btn-passer" type="button" id="btn-passer">Toucher pour passer <span aria-hidden="true">›</span></button>
@@ -206,29 +197,7 @@
     <section id="ecran-connexion" class="ecran ecran-connexion" aria-labelledby="titre-connexion" hidden>
       <div class="contenu">
         <div class="etiquette-wrap" id="etiquette">
-          <svg class="lutin" id="lutin" viewBox="0 0 120 112" aria-hidden="true">
-            <g class="lutin-tete">
-              <path d="M34 72 L12 56 L38 62Z" fill="#f2c0a0"/><path d="M33 68 L20 59 L36 63Z" fill="#e9a585"/>
-              <path d="M86 72 L108 56 L82 62Z" fill="#f2c0a0"/><path d="M87 68 L100 59 L84 63Z" fill="#e9a585"/>
-              <circle cx="60" cy="74" r="27" fill="#f8d3b5"/>
-              <path d="M32 64 C34 34 58 12 92 14 C84 22 84 36 90 64Z" fill="#1f6b47"/>
-              <path d="M60 18 C74 12 86 12 92 14 C86 20 85 28 86 36 C80 26 70 20 60 18Z" fill="#17573a"/>
-              <circle class="lutin-pompon" cx="94" cy="14" r="7" fill="#fff4e0"/>
-              <rect x="29" y="56" width="62" height="13" rx="6.5" fill="#d7263d"/>
-              <circle cx="40" cy="62.5" r="2" fill="#f2c14e"/><circle cx="60" cy="62.5" r="2" fill="#f2c14e"/><circle cx="80" cy="62.5" r="2" fill="#f2c14e"/>
-              <g class="lutin-yeux" fill="#2b1d1d">
-                <ellipse cx="50" cy="78" rx="3.2" ry="4"/><ellipse cx="70" cy="78" rx="3.2" ry="4"/>
-                <circle cx="51" cy="76.6" r="1" fill="#fff"/><circle cx="71" cy="76.6" r="1" fill="#fff"/>
-              </g>
-              <circle cx="42" cy="88" r="5" fill="#f4a3a8" opacity=".75"/><circle cx="78" cy="88" r="5" fill="#f4a3a8" opacity=".75"/>
-              <path d="M57 84 Q60 88 63 84" fill="#e9a585"/>
-              <path class="lutin-bouche" d="M53 92 Q60 98 67 92" stroke="#7a3b2e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-            </g>
-            <g class="lutin-mains">
-              <ellipse cx="32" cy="104" rx="10" ry="8" fill="#1f6b47"/><path d="M24 101 h16" stroke="#fff4e0" stroke-width="3" stroke-linecap="round"/>
-              <ellipse cx="88" cy="104" rx="10" ry="8" fill="#1f6b47"/><path d="M80 101 h16" stroke="#fff4e0" stroke-width="3" stroke-linecap="round"/>
-            </g>
-          </svg>
+          <div class="pn-carte" id="pn-carte" aria-hidden="true"></div>
 
           <div class="etiquette">
             <svg class="ficelle" viewBox="0 0 60 70" aria-hidden="true">
@@ -247,16 +216,11 @@
 
             <p class="sur-titre">✦ Secret Santa ✦</p>
             <h2 id="titre-connexion" class="titre-carte" tabindex="-1">Ho ho ho&nbsp;!</h2>
-            <p class="intro-carte">Choisis ton prénom, puis entre le code secret que l’organisateur t’a confié.</p>
+            <p class="intro-carte">Le Père Noël t’attend&nbsp;! Entre le code secret que tu as reçu pour découvrir à qui tu offres un cadeau.</p>
 
             <form id="form-connexion" class="form-connexion" novalidate>
-              <fieldset class="prenoms">
-                <legend>Je suis…</legend>
-                <div class="chips" id="chips"><p class="chargement">Les lutins préparent la liste…</p></div>
-              </fieldset>
-
               <div class="champ">
-                <label for="code">Mon code secret</label>
+                <label for="code">Ton code secret</label>
                 <div class="champ-saisie">
                   <svg class="champ-icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12.5 12H21M18 12v3.5M15.5 12v2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
                   <input id="code" name="code" type="text" placeholder="ex. sapin-renne-flocon"
@@ -286,7 +250,7 @@
                     <rect x="46" y="52" width="10" height="10" rx="2" fill="#f2c14e" opacity=".9" transform="rotate(12 51 57)"/>
                   </g>
                 </svg>
-                <span>Le lutin fouille dans sa hotte…</span>
+                <span>Le Père Noël fouille dans sa hotte…</span>
               </div>
             </form>
 
@@ -357,14 +321,13 @@
         <button type="button" class="btn btn-principal btn-tourner" id="btn-tourner">
           <span class="btn-texte">Faire tourner</span> <span aria-hidden="true">🎡</span>
         </button>
-        <p class="astuce-son" id="astuce-son">🔔 Psst… active le son en haut à droite&nbsp;!</p>
       </div>
     </section>
 
     <!-- ═════════ 4. Révélation ═════════ -->
     <section id="ecran-revelation" class="ecran ecran-revelation" aria-labelledby="titre-revelation" hidden>
       <div class="contenu revelation-contenu">
-        <h2 id="titre-revelation" class="titre-revelation" tabindex="-1">✨ Le lutin a parlé&nbsp;! ✨</h2>
+        <h2 id="titre-revelation" class="titre-revelation" tabindex="-1">✨ Le Père Noël a parlé&nbsp;! ✨</h2>
 
         <div class="scene-cadeau" id="scene-cadeau">
           <div class="rayons" aria-hidden="true"></div>
@@ -383,6 +346,8 @@
             <div class="carte-face carte-dos" aria-hidden="true"><span>★</span></div>
             </div>
           </div>
+
+          <div class="pn-revelation" id="pn-revelation" aria-hidden="true"></div>
 
           <svg class="boite" viewBox="0 0 220 210" aria-hidden="true">
             <defs>
@@ -432,7 +397,10 @@
           </svg>
         </div>
 
-        <button type="button" class="btn-discret" id="btn-revoir">↻ Revoir l’animation</button>
+        <div class="actions-revelation">
+          <button type="button" class="btn-discret" id="btn-revoir">↻ Revoir l’animation</button>
+          <button type="button" class="btn-lien" id="btn-changer">Ce n’est pas toi&nbsp;? Entrer un autre code</button>
+        </div>
       </div>
     </section>
   </main>
@@ -444,17 +412,60 @@
     <p class="noscript">🎄 Ce site a besoin de JavaScript pour révéler ton Secret Santa.</p>
   </noscript>
 
-  <!-- Icônes des prénoms -->
+  <!-- Dégradés et symboles partagés (svg toujours rendu : les dégradés y restent valides) -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="ico-boule" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8" fill="#d7263d"/><rect x="10" y="3.5" width="4" height="3.2" rx="1" fill="#f2c14e"/><path d="M4.6 12.6c4.4 2.2 10.4 2.2 14.8 0" stroke="#f2c14e" stroke-width="1.6" fill="none"/><circle cx="9" cy="11" r="1.8" fill="#fff" opacity=".7"/></symbol>
-    <symbol id="ico-etoile" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" fill="#f2c14e" stroke="#c99a2e" stroke-linejoin="round"/></symbol>
-    <symbol id="ico-cadeau" viewBox="0 0 24 24"><rect x="4" y="10.5" width="16" height="10.5" rx="1.5" fill="#1f8a5b"/><rect x="3" y="7.5" width="18" height="4" rx="1" fill="#26a06b"/><rect x="11" y="7.5" width="2" height="13.5" fill="#f2c14e"/><path d="M12 7.5C10 3.5 6 3.5 6.5 6 7 7.5 10 7.5 12 7.5zm0 0c2-4 6-4 5.5-1.5C17 7.5 14 7.5 12 7.5z" fill="#f2c14e"/></symbol>
-    <symbol id="ico-moufle" viewBox="0 0 24 24"><path d="M8.5 3c3.5-.5 6 1.5 6.5 5l.5 3.8 1.6-1.5c1.2-1 3-.2 2.9 1.4-.1.7-.5 1.3-1 1.8L15.5 17h-8L6 9c-.6-3 .9-5.6 2.5-6z" fill="#d7263d"/><rect x="7" y="16.5" width="9.5" height="4.5" rx="1.5" fill="#fff4e0" stroke="#e6cfa7" stroke-width=".6"/></symbol>
-    <symbol id="ico-cloche" viewBox="0 0 24 24"><path d="M12 3a1.5 1.5 0 011.5 1.5v.3c3 .8 4.5 3.4 4.5 6.7V15l2 2.5H4L6 15v-3.5c0-3.3 1.5-5.9 4.5-6.7v-.3A1.5 1.5 0 0112 3z" fill="#f2c14e" stroke="#c99a2e"/><circle cx="12" cy="19.5" r="2" fill="#c99a2e"/><path d="M9 8.5c-.8.8-1.2 2-1.3 3.2" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".7"/></symbol>
-    <symbol id="ico-sucre" viewBox="0 0 24 24"><path d="M15 21V8a3.6 3.6 0 00-7.2 0" stroke="#fff4e0" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M15 21V8a3.6 3.6 0 00-7.2 0" stroke="#d7263d" stroke-width="4" fill="none" stroke-dasharray="2.4 2.4"/></symbol>
-    <symbol id="ico-flocon" viewBox="0 0 24 24"><g stroke="#4fa8d8" stroke-width="1.8" stroke-linecap="round" fill="none"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6"/><path d="M9.8 4.3L12 6.5l2.2-2.2M9.8 19.7L12 17.5l2.2 2.2M4.6 10.2l3-.8-.8-3M19.4 13.8l-3 .8.8 3M4.6 13.8l3 .8-.8 3M19.4 10.2l-3-.8.8-3"/></g></symbol>
-    <symbol id="ico-bonnet" viewBox="0 0 24 24"><path d="M4.5 17C5.5 9.5 9 5 14.5 5c2.7 0 4 2.5 4.8 6.2" fill="#d7263d"/><path d="M14.5 5c-1.5 2-2 6-2 12" stroke="#b01e33" stroke-width="1" fill="none" opacity=".6"/><rect x="3" y="15.5" width="16.5" height="5" rx="2.5" fill="#fff4e0" stroke="#e6cfa7" stroke-width=".6"/><circle cx="19.5" cy="12" r="2.6" fill="#fff4e0" stroke="#e6cfa7" stroke-width=".6"/></symbol>
+    <defs>
+      <linearGradient id="pn-manteau" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" stop-color="#e8384f"/><stop offset=".55" stop-color="#cc2239"/><stop offset="1" stop-color="#9c1629"/>
+      </linearGradient>
+    </defs>
     <symbol id="ico-houx" viewBox="0 0 64 48"><path d="M30 26 C22 10 8 14 2 8 C6 16 2 22 8 26 C4 30 8 34 14 33 C18 38 26 34 30 26Z" fill="#1f6b47"/><path d="M30 26 C24 20 14 18 6 14" stroke="#134a31" stroke-width="1.4" fill="none"/><path d="M32 26 C40 8 54 14 62 6 C58 15 62 21 56 26 C60 30 56 35 50 34 C46 39 38 35 32 26Z" fill="#2e8b5e"/><path d="M32 26 C38 20 48 16 58 12" stroke="#1f6b47" stroke-width="1.4" fill="none"/><circle cx="27" cy="30" r="5" fill="#d7263d"/><circle cx="35" cy="31" r="5" fill="#b01e33"/><circle cx="31" cy="24" r="5" fill="#d7263d"/><circle cx="29.5" cy="22.5" r="1.4" fill="#fff" opacity=".8"/></symbol>
   </svg>
+
+  <!-- Le Père Noël (illustration maison), cloné par app.js -->
+  <template id="tpl-pere-noel">
+    <svg class="pere-noel" viewBox="0 0 160 210" aria-hidden="true">
+      <ellipse cx="80" cy="203" rx="48" ry="6" fill="#000" opacity=".22"/>
+      <g class="pn-corps">
+        <rect x="44" y="186" width="32" height="18" rx="8" fill="#2b2233"/>
+        <rect x="84" y="186" width="32" height="18" rx="8" fill="#2b2233"/>
+        <rect x="52" y="166" width="22" height="24" fill="#a81a30"/>
+        <rect x="86" y="166" width="22" height="24" fill="#a81a30"/>
+        <path d="M46 116 Q28 134 34 156" stroke="#c41f37" stroke-width="17" stroke-linecap="round" fill="none"/>
+        <circle cx="35" cy="158" r="8.5" fill="#fff4e0"/>
+        <ellipse cx="36" cy="167" rx="9" ry="9.5" fill="#1f6b47"/>
+        <path d="M40 124 Q36 176 50 180 H110 Q124 176 120 124 Q117 98 80 96 Q43 98 40 124Z" fill="url(#pn-manteau)"/>
+        <rect x="42" y="170" width="76" height="13" rx="6.5" fill="#fff4e0"/>
+        <rect x="74" y="102" width="12" height="70" fill="#fff4e0"/>
+        <rect x="39" y="140" width="82" height="12" fill="#2b2233"/>
+        <rect x="70" y="137" width="20" height="18" rx="3" fill="none" stroke="#f2c14e" stroke-width="4"/>
+      </g>
+      <g class="pn-bras">
+        <path d="M114 116 Q134 100 138 78" stroke="#c41f37" stroke-width="17" stroke-linecap="round" fill="none"/>
+        <circle cx="138" cy="76" r="8.5" fill="#fff4e0"/>
+        <ellipse cx="140" cy="63" rx="10" ry="11" fill="#1f6b47"/>
+        <ellipse cx="130" cy="66" rx="4" ry="6.5" fill="#1f6b47" transform="rotate(-35 130 66)"/>
+      </g>
+      <g class="pn-tete">
+        <circle cx="80" cy="70" r="25" fill="#f8d3b5"/>
+        <path d="M54 72 Q52 102 80 112 Q108 102 106 72 Q98 86 80 86 Q62 86 54 72Z" fill="#fffdf7"/>
+        <g fill="#fffdf7"><circle cx="58" cy="88" r="9"/><circle cx="67" cy="100" r="10"/><circle cx="80" cy="106" r="10"/><circle cx="93" cy="100" r="10"/><circle cx="102" cy="88" r="9"/></g>
+        <path d="M62 98 Q80 112 98 98" stroke="#e3dccf" stroke-width="2" fill="none"/>
+        <ellipse cx="80" cy="88" rx="5" ry="3.6" fill="#b5404a"/>
+        <path d="M80 82 C74 76 64 76 59 85 C66 82 72 87 80 84.5 C88 87 94 82 101 85 C96 76 86 76 80 82Z" fill="#fff"/>
+        <circle cx="80" cy="76" r="5" fill="#f2a3a0"/>
+        <circle cx="64" cy="76" r="5" fill="#f4a3a8" opacity=".75"/><circle cx="96" cy="76" r="5" fill="#f4a3a8" opacity=".75"/>
+        <g class="pn-yeux" fill="none" stroke="#2b1d1d" stroke-width="2.6" stroke-linecap="round">
+          <path d="M66 67 Q70 63 74 67"/><path d="M86 67 Q90 63 94 67"/>
+        </g>
+        <g fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round">
+          <path d="M64 60 Q69 56 75 59"/><path d="M85 59 Q91 56 96 60"/>
+        </g>
+        <path d="M54 56 Q58 24 86 22 Q114 24 122 48 Q114 42 108 46 L106 56Z" fill="url(#pn-manteau)"/>
+        <rect x="50" y="48" width="60" height="14" rx="7" fill="#fff4e0"/>
+        <circle class="pn-pompon" cx="123" cy="49" r="8" fill="#fff4e0"/>
+      </g>
+    </svg>
+  </template>
 </body>
 </html>
