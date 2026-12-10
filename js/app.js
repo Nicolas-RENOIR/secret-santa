@@ -159,9 +159,20 @@ function afficherMessage(texte) {
   $('#message').textContent = texte;
 }
 
+// Web Animations : la secousse se superpose sans remplacer l'animation CSS
+// d'entrée de la carte (sinon celle-ci se rejoue et la carte clignote).
 function secouerCarte() {
-  rejouerClasse($('#etiquette'), 'secoue');
-  setTimeout(() => $('#etiquette').classList.remove('secoue'), 700);
+  if (reduit) return;
+  $('#etiquette').animate([
+    { transform: 'none' },
+    { transform: 'translateX(-11px) rotate(-1.5deg)', offset: 0.15 },
+    { transform: 'translateX(11px) rotate(1.5deg)', offset: 0.3 },
+    { transform: 'translateX(-8px) rotate(-1deg)', offset: 0.45 },
+    { transform: 'translateX(8px) rotate(1deg)', offset: 0.6 },
+    { transform: 'translateX(-4px)', offset: 0.75 },
+    { transform: 'translateX(2px)', offset: 0.9 },
+    { transform: 'none' },
+  ], { duration: 550, easing: 'ease-out' });
 }
 
 function humeurLutin(humeur, duree = 900) {

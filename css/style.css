@@ -731,14 +731,6 @@ main { position: relative; z-index: 10; }
   100% { opacity: 0; transform: translate(var(--x, 0px), 10px) scale(.8) rotate(280deg); }
 }
 
-.secoue { animation: secousse .6s cubic-bezier(.36, .07, .19, .97) both !important; }
-@keyframes secousse {
-  10%, 90% { transform: translateX(-2px) rotate(-.5deg); }
-  20%, 80% { transform: translateX(5px) rotate(1deg); }
-  30%, 50%, 70% { transform: translateX(-11px) rotate(-1.5deg); }
-  40%, 60% { transform: translateX(11px) rotate(1.5deg); }
-}
-
 .erreur-chargement {
   margin-top: 8px;
   padding: 14px;
