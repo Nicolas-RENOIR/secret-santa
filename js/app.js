@@ -13,7 +13,7 @@ const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const CLE_RESULTAT = 'secret-santa:resultat';
-const DUREE_INTRO = 8600;
+const DUREE_INTRO = 7200;
 
 const etat = {
   donnees: null,
@@ -36,6 +36,17 @@ function rejouerClasse(element, classe) {
   element.classList.remove(classe);
   void element.getBoundingClientRect(); // force le redémarrage de l'animation
   element.classList.add(classe);
+}
+
+function rebondir(element) {
+  if (reduit) return;
+  element.animate([
+    { transform: 'scale(1)' },
+    { transform: 'scale(.9, 1.08)', offset: 0.3 },
+    { transform: 'scale(1.08, .94)', offset: 0.55 },
+    { transform: 'scale(.98, 1.02)', offset: 0.8 },
+    { transform: 'scale(1)' },
+  ], { duration: 500 });
 }
 
 function montrerEcran(id) {
@@ -86,10 +97,6 @@ function ecrireResultat() {
   } catch { /* navigation privée stricte : tant pis */ }
 }
 
-function effacerResultat() {
-  try { localStorage.removeItem(CLE_RESULTAT); } catch { /* rien */ }
-}
-
 /* ─────────── Données ─────────── */
 
 async function chargerDonnees() {
@@ -124,32 +131,10 @@ function preparerTitre() {
 }
 
 function jouerIntro() {
-  const ecran = $('#ecran-intro');
-  return new Promise((resolve) => {
-    let fini = false;
-    const terminer = () => {
-      if (fini) return;
-      fini = true;
-      clearTimeout(minuteur);
-      ecran.removeEventListener('pointerdown', terminer);
-      document.removeEventListener('keydown', clavier);
-      resolve();
-    };
-    const clavier = (e) => {
-      if (['Enter', ' ', 'Escape'].includes(e.key)) {
-        e.preventDefault();
-        terminer();
-      }
-    };
-    const minuteur = setTimeout(terminer, DUREE_INTRO);
-    ecran.addEventListener('pointerdown', terminer);
-    document.addEventListener('keydown', clavier);
-    $('#btn-passer').addEventListener('click', terminer);
-
-    montrerEcran('intro');
-    ecran.classList.add('joue');
-    setTimeout(() => guirlande.allumer(), 250);
-  });
+  montrerEcran('intro');
+  $('#ecran-intro').classList.add('joue');
+  setTimeout(() => guirlande.allumer(), 250);
+  return attendre(DUREE_INTRO);
 }
 
 /* ─────────── 2. Connexion ─────────── */
@@ -196,7 +181,7 @@ async function surConnexion(evenement) {
 
   const champ = $('#code');
   const bouton = $('#btn-decouvrir');
-  rejouerClasse(bouton, 'rebond');
+  rebondir(bouton);
 
   if (!champ.value.trim()) {
     afficherMessage('N’oublie pas ton code secret 🔑');
@@ -238,14 +223,52 @@ async function surConnexion(evenement) {
     return;
   }
 
-  champ.value = '';
   etat.joueur = resultat.nom;
   etat.destinataire = resultat.destinataire;
-  humeurPereNoel('joie', 800);
-  son.grelots();
-  await attendre(reduit ? 100 : 750);
   preparerRoue();
+  await transitionVersRoue();
+}
+
+/** Bon code : le bouton passe au vert, le Père Noël saute de joie,
+ *  puis s'envole avec l'étiquette dans une gerbe d'étincelles ; la roue arrive. */
+async function transitionVersRoue() {
+  const bouton = $('#btn-decouvrir');
+  const texte = bouton.querySelector('.btn-texte');
+  const etiquette = $('#etiquette');
+  etat.occupe = true;
+  bouton.disabled = true;
+  bouton.classList.add('succes');
+  texte.textContent = 'C’est bien toi !';
+  humeurPereNoel('joie', 0);
+  son.grelots();
+
+  let envol = null;
+  if (!reduit) {
+    await attendre(900);
+    const r = etiquette.getBoundingClientRect();
+    confettis.etincelles(r.left + r.width / 2, r.top + r.height / 2);
+    son.envol();
+    envol = etiquette.animate([
+      { transform: 'none', opacity: 1 },
+      { transform: 'translateY(10px) scale(1.04, .95)', opacity: 1, offset: 0.18 },
+      { transform: 'translateY(-115vh) rotate(-10deg) scale(.55)', opacity: 0.6 },
+    ], { duration: 850, easing: 'cubic-bezier(.55, 0, .75, .4)', fill: 'forwards' });
+    await attendre(330); // la roue commence à arriver pendant que l'étiquette s'envole
+  } else {
+    await attendre(300);
+  }
   montrerEcran('roue');
+
+  // Remise à zéro de l'écran de connexion, une fois caché.
+  setTimeout(() => {
+    envol?.cancel();
+    $('#code').value = '';
+    bouton.disabled = false;
+    bouton.classList.remove('succes');
+    texte.textContent = 'Découvrir';
+    humeurPereNoel(null);
+    etat.occupe = false;
+  }, 1000);
 }
 
 /* ─────────── 3. La roue ─────────── */
@@ -272,7 +295,7 @@ function preparerRoue() {
 async function surTourner() {
   const bouton = $('#btn-tourner');
   if (bouton.disabled) return;
-  rejouerClasse(bouton, 'rebond');
+  rebondir(bouton);
   bouton.disabled = true;
   bouton.querySelector('.btn-texte').textContent = 'Ça tourne…';
   annoncer('La roue tourne…');
@@ -320,15 +343,6 @@ function lancerRevelation() {
   setTimeout(() => annoncer(message), 3000);
 }
 
-function changerDeCode() {
-  effacerResultat();
-  confettis.arreter();
-  etat.joueur = null;
-  etat.destinataire = null;
-  afficherMessage('');
-  montrerEcran('connexion');
-}
-
 /* ─────────── Démarrage ─────────── */
 
 async function demarrer() {
@@ -348,11 +362,6 @@ async function demarrer() {
 
   $('#form-connexion').addEventListener('submit', surConnexion);
   $('#btn-tourner').addEventListener('click', surTourner);
-  $('#btn-revoir').addEventListener('click', () => {
-    rejouerClasse($('#btn-revoir'), 'rebond');
-    lancerRevelation();
-  });
-  $('#btn-changer').addEventListener('click', changerDeCode);
 
   const chargement = chargerDonnees().then(
     (donnees) => {

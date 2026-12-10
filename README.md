@@ -120,7 +120,7 @@ node tests/crypto.test.mjs
 
 Ils vérifient que le code seul retrouve le bon participant et son destinataire, le rejet d'un mauvais code, les variantes de saisie, et la validation du script sur des CSV invalides générés à la volée. Ils n'utilisent que des données fictives.
 
-Pour revoir le parcours depuis le début après un tirage, utilise le lien « Ce n'est pas toi ? Entrer un autre code » sous la carte (ou vide le stockage du site dans le navigateur).
+Une fois la roue tournée, le navigateur retient le résultat. Pour refaire le parcours depuis le début pendant tes tests, ouvre le site dans une fenêtre de navigation privée, ou vide les données du site dans le navigateur.
 
 ---
 
@@ -134,7 +134,7 @@ Le script `scripts/chiffrer.mjs` :
 
 Dans le navigateur, `js/crypto.js` (partagé avec Node) dérive la clé du code saisi une seule fois, puis essaie de déchiffrer chaque entrée : seule celle du participant s'ouvre, ce qui révèle à la fois qui il est et à qui il offre un cadeau. Avec un mauvais code, aucune entrée ne s'ouvre et le Père Noël répond gentiment qu'il ne reconnaît pas le code.
 
-Une fois la roue tournée, le résultat est gardé dans le `localStorage` de l'appareil : en revenant sur le site, on voit l'intro puis on retombe directement sur sa carte. Le lien « Ce n'est pas toi ? » efface ce souvenir (pratique sur un téléphone partagé). Si le tirage est refait, l'ancien souvenir est ignoré automatiquement. Le code, lui, n'est jamais stocké.
+Une fois la roue tournée, le résultat est gardé dans le `localStorage` de l'appareil : en revenant sur le site, on voit l'intro puis on retombe directement sur sa carte. Attention donc aux téléphones partagés : la personne suivante verra la carte déjà révélée (elle peut s'en sortir avec une fenêtre de navigation privée). Si le tirage est refait, l'ancien souvenir est ignoré automatiquement. Le code, lui, n'est jamais stocké.
 
 💡 Choisis des codes variés : ce sont eux qui protègent le tirage. Un participant très curieux pourrait essayer de deviner les codes des autres hors ligne si tous les mots viennent d'une petite liste.
 
@@ -142,8 +142,9 @@ Une fois la roue tournée, le résultat est gardé dans le `localStorage` de l'a
 
 ## 🎨 Détails
 
-- Intro animée, jouée à chaque visite (passable d'un tap) : nuit étoilée, neige en 3 couches avec parallaxe et vent, guirlande qui s'allume ampoule par ampoule, titre en lettres-flocons, sapin qui pousse et se décore, cadeaux qui rebondissent, puis le Père Noël arrive, fait coucou et invite à entrer son code.
+- Intro animée d'environ 7 s, jouée en entier à chaque visite : nuit étoilée, neige en 3 couches avec parallaxe et vent, guirlande qui s'allume ampoule par ampoule, titre en lettres-flocons, sapin qui pousse et se décore, cadeaux qui rebondissent, puis le Père Noël arrive et fait coucou.
 - Connexion façon étiquette de cadeau, avec le Père Noël qui dépasse de la carte, salue, fouille sa hotte pendant le déchiffrement et secoue la tête si le code est faux.
+- Bon code : le Père Noël saute de joie et s'envole avec l'étiquette dans une gerbe d'étincelles, puis la roue arrive en tournoyant.
 - Roue sucre d'orge avec chenillard d'ampoules, pointeur étoile, ralentissement quartique, vibration à l'arrêt sur mobile.
 - Révélation : le ruban se dénoue, le couvercle saute, la carte sort en tournoyant, avec confettis et pluie d'étoiles, sous l'œil du Père Noël.
 - Son toujours actif, généré en Web Audio (grelots, tic-tac de la roue, carillon). Les navigateurs n'autorisent le son qu'après un premier toucher : il démarre donc au premier geste. Sur iPhone, le mode silencieux coupe le son.

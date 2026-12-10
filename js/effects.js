@@ -407,6 +407,16 @@ export function creerConfettis(canvas) {
       }
       demarrer();
     },
+    /** Petite gerbe d'étincelles dorées, dans toutes les directions. */
+    etincelles(x, y, nombre = 46) {
+      for (let i = 0; i < nombre; i++) {
+        const p = particule(x, y, Math.random() * Math.PI * 2, hasard(160, 520), Math.random() < 0.6 ? 'etoile' : 'paillette');
+        p.taille *= 0.8;
+        p.duree = hasard(1, 1.8);
+        particules.push(p);
+      }
+      demarrer();
+    },
     /** Pluie d'étoiles dorées pendant `duree` ms. */
     pluie(duree = 3000) {
       pluieJusqua = performance.now() + duree;
@@ -518,6 +528,14 @@ export const son = {
     const t = c.currentTime + 0.01;
     note(c, 'triangle', 420, 390, t, 0.16, 0.16);
     note(c, 'triangle', 330, 260, t + 0.15, 0.3, 0.16);
+  },
+  /** Montée magique : l'étiquette s'envole, la roue arrive. */
+  envol() {
+    const c = contexte();
+    if (!c) return;
+    const t = c.currentTime + 0.01;
+    note(c, 'sine', 300, 1400, t, 0.55, 0.12);
+    [1568, 2093, 2637, 3136, 4186].forEach((f, i) => cloche(c, f, t + 0.25 + i * 0.09, 0.8, 0.06));
   },
   carillon() {
     const c = contexte();

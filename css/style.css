@@ -272,60 +272,18 @@ main { position: relative; z-index: 10; }
   transform: translateY(4px) scale(.98);
   box-shadow: 0 1px 0 #7a1424, 0 4px 10px rgba(140, 20, 40, .4), inset 0 2px 0 rgba(255, 255, 255, .2);
 }
+.btn-principal.succes,
+.btn-principal.succes:disabled {
+  filter: none;
+  background: linear-gradient(180deg, #3fb57a 0%, var(--sapin-clair) 45%, var(--sapin) 100%);
+  box-shadow: 0 5px 0 var(--sapin-fonce), 0 10px 24px rgba(20, 90, 50, .45), 0 0 26px rgba(242, 193, 78, .55);
+}
 .btn-principal:disabled {
   cursor: default;
   filter: saturate(.55) brightness(.92);
   transform: none;
 }
 .btn-principal:disabled::after { animation: none; opacity: 0; }
-
-.btn.rebond { animation: rebond-btn .5s var(--rebond); }
-@keyframes rebond-btn {
-  0% { transform: scale(1); }
-  30% { transform: scale(.9, 1.08); }
-  55% { transform: scale(1.08, .94); }
-  80% { transform: scale(.98, 1.02); }
-  100% { transform: scale(1); }
-}
-
-.actions-revelation {
-  display: flex; flex-direction: column; align-items: center; gap: 6px;
-  margin-top: 16px;
-}
-.btn-lien {
-  padding: .45em 1em;
-  border: 0;
-  border-radius: 999px;
-  background: rgba(11, 26, 51, .55);
-  backdrop-filter: blur(4px);
-  font-family: var(--f-texte);
-  font-size: .9rem;
-  color: rgba(255, 244, 224, .9);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-.btn-lien:hover { color: var(--or); }
-
-.btn-discret {
-  padding: .6em 1.2em;
-  background: rgba(11, 26, 51, .6);
-  border: 1.5px solid rgba(255, 244, 224, .35);
-  border-radius: 999px;
-  font-family: var(--f-ui);
-  font-weight: 500;
-  font-size: .98rem;
-  color: var(--creme);
-  cursor: pointer;
-  backdrop-filter: blur(4px);
-  transition: background .2s, border-color .2s, transform .25s var(--rebond), box-shadow .2s;
-}
-.btn-discret:hover {
-  background: rgba(19, 42, 82, .8);
-  border-color: var(--or);
-  transform: translateY(-2px);
-  box-shadow: 0 0 18px rgba(242, 193, 78, .35);
-}
 
 /* ─────────── 1. Intro ─────────── */
 
@@ -468,60 +426,6 @@ main { position: relative; z-index: 10; }
   100% { opacity: 1; transform: none; }
 }
 
-.bulle {
-  position: absolute; right: 18%; bottom: 96%;
-  width: min(64vw, 240px);
-  margin: 0;
-  padding: 12px 14px 13px;
-  border-radius: 20px;
-  background: var(--papier);
-  color: var(--encre);
-  font-family: var(--f-ui);
-  font-weight: 500;
-  font-size: clamp(.92rem, 3.6vw, 1.05rem);
-  line-height: 1.3;
-  text-align: center;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, .35), 0 0 0 3px rgba(242, 193, 78, .7);
-  opacity: 0;
-  transform-origin: 80% 110%;
-}
-.bulle strong {
-  display: block;
-  font-family: var(--f-titre);
-  font-size: 1.55em;
-  line-height: 1;
-  color: var(--cerise);
-}
-.bulle::after {
-  content: '';
-  position: absolute; right: 26px; bottom: -12px;
-  border: 12px solid transparent;
-  border-bottom: 0;
-  border-top-color: var(--papier);
-}
-.joue .bulle { animation: bulle-pop .55s 5.3s var(--rebond) both; }
-@keyframes bulle-pop {
-  from { opacity: 0; transform: scale(.2) translateY(20px); }
-  to { opacity: 1; transform: none; }
-}
-
-.btn-passer {
-  position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 12;
-  transform: translateX(-50%);
-  padding: .55em 1.2em;
-  border: 1px solid rgba(255, 244, 224, .25);
-  border-radius: 999px;
-  background: rgba(11, 26, 51, .55);
-  backdrop-filter: blur(4px);
-  font-family: var(--f-ui);
-  font-size: .92rem;
-  color: rgba(255, 244, 224, .9);
-  cursor: pointer;
-  opacity: 0;
-  animation: fondu .6s 1s ease forwards, respire 2.4s 1.6s ease-in-out infinite alternate;
-}
-@keyframes respire { from { opacity: 1; } to { opacity: .6; } }
-.ecran-intro { cursor: pointer; }
 
 /* ─────────── 2. Connexion ─────────── */
 
@@ -781,10 +685,37 @@ main { position: relative; z-index: 10; }
   background: radial-gradient(circle, rgba(242, 193, 78, .35), rgba(242, 193, 78, 0) 65%);
   animation: pulse-halo 2.6s ease-in-out infinite alternate;
 }
-.ecran-roue.actif .roue-cadre { animation: entree-roue 1s .25s var(--rebond) both; }
-@keyframes entree-roue {
-  from { opacity: 0; transform: scale(.6) rotate(-40deg); }
+/* Entrée de l'écran roue : titre qui descend, roue qui arrive en tournoyant, bouton qui pop */
+.ecran-roue.actif .roue-entete { animation: entete-descend .7s .2s var(--rebond) both; }
+.ecran-roue.actif .roue-cadre { animation: entree-roue 1.3s .3s cubic-bezier(.18, .9, .32, 1.12) both; }
+.ecran-roue.actif .btn-tourner { animation: pop-bouton .6s 1.35s var(--rebond) both; }
+@keyframes entete-descend {
+  from { opacity: 0; transform: translateY(-40px); }
   to { opacity: 1; transform: none; }
+}
+@keyframes entree-roue {
+  0% { opacity: 0; transform: translateY(-30px) scale(.05) rotate(-600deg); }
+  30% { opacity: 1; }
+  78% { transform: translateY(0) scale(1.07) rotate(12deg); }
+  90% { transform: scale(.98) rotate(-4deg); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes pop-bouton {
+  from { opacity: 0; transform: scale(.4); }
+  to { opacity: 1; transform: none; }
+}
+.ecran-roue.actif .roue-cadre::after {
+  content: '';
+  position: absolute; inset: -18%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 236, 170, .75), rgba(242, 193, 78, 0) 62%);
+  pointer-events: none;
+  animation: onde-arrivee 1s 1.15s ease-out both;
+}
+@keyframes onde-arrivee {
+  0% { opacity: 0; transform: scale(.6); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.35); }
 }
 .roue-svg {
   position: relative;
