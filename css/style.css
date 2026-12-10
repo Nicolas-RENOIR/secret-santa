@@ -987,6 +987,13 @@ main { position: relative; z-index: 10; }
   font-family: var(--f-ui); text-align: center;
 }
 
+/* Sur téléphone, la carte de connexion est placée en haut (et non centrée) :
+   le champ du code reste ainsi plus haut que le clavier. */
+@media (max-width: 899px) {
+  .ecran-connexion { padding-top: calc(var(--h-guirlande) + 10px); }
+  .ecran-connexion .contenu { margin-top: 0; }
+}
+
 /* ─────────── Mouvement réduit ─────────── */
 
 @media (prefers-reduced-motion: reduce) {
