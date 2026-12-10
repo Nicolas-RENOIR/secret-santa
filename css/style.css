@@ -186,12 +186,10 @@ button { font: inherit; color: inherit; }
 
 main { position: relative; z-index: 10; }
 
-/* L'écran actif est dans le flux normal de la page : la page défile normalement
-   et le navigateur montre lui-même le champ au-dessus du clavier mobile.
-   Les autres écrans (cachés, ou en train de sortir) sont superposés en fixe. */
 .ecran {
   position: fixed; inset: 0;
-  overflow: hidden;
+  overflow-x: hidden; overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   display: flex; flex-direction: column;
   padding: calc(var(--h-guirlande) + 18px) 16px calc(28px + env(safe-area-inset-bottom));
   opacity: 0;
@@ -200,9 +198,6 @@ main { position: relative; z-index: 10; }
   transition: opacity .6s ease, transform .7s var(--douce), filter .6s ease, visibility 0s linear .7s;
 }
 .ecran.actif {
-  position: relative; inset: auto;
-  min-height: 100vh;
-  min-height: 100svh;
   opacity: 1;
   visibility: visible;
   transform: none;

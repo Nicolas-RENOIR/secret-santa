@@ -54,18 +54,15 @@ function montrerEcran(id) {
   const actuel = document.querySelector('.ecran.actif');
   if (actuel === prochain) return;
   if (actuel) {
-    // L'écran qui sort passe en fixe, au même endroit à l'écran, pendant son fondu.
-    actuel.style.top = `${-window.scrollY}px`;
     actuel.classList.remove('actif');
     actuel.classList.add('sortie');
     setTimeout(() => {
       actuel.hidden = true;
       actuel.classList.remove('sortie');
-      actuel.style.top = '';
     }, reduit ? 250 : 700);
   }
   prochain.hidden = false;
-  window.scrollTo(0, 0);
+  prochain.scrollTop = 0;
   void prochain.offsetWidth;
   prochain.classList.add('actif');
   const cible = prochain.querySelector('[tabindex="-1"]');
@@ -239,7 +236,6 @@ async function transitionVersRoue() {
   const texte = bouton.querySelector('.btn-texte');
   const etiquette = $('#etiquette');
   etat.occupe = true;
-  $('#code').blur(); // referme le clavier mobile
   bouton.disabled = true;
   bouton.classList.add('succes');
   texte.textContent = 'C’est bien toi !';
