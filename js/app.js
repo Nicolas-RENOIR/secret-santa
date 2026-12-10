@@ -343,6 +343,62 @@ function lancerRevelation() {
   setTimeout(() => annoncer(message), 3000);
 }
 
+/* ─────────── Clavier mobile ─────────── */
+// Les écrans sont en position fixe : quand le clavier s'ouvre, le navigateur ne
+// peut pas faire défiler la page pour montrer le champ. On mesure la zone
+// réellement visible (visualViewport) pour y ramener le contenu, puis on fait
+// défiler l'écran pour garder le champ et le bouton « Découvrir » en vue.
+
+function zoneVisible() {
+  const vv = window.visualViewport;
+  const haut = vv ? Math.max(0, vv.offsetTop) : 0;
+  const bas = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
+  return { haut, bas, hauteur: window.innerHeight - haut - bas };
+}
+
+function garderChampVisible() {
+  const champ = $('#code');
+  if (document.activeElement !== champ) return;
+  const ecran = champ.closest('.ecran');
+  const { haut, hauteur } = zoneVisible();
+  const marge = 12;
+  const debut = champ.closest('.champ').getBoundingClientRect().top;
+  const fin = $('#btn-decouvrir').getBoundingClientRect().bottom;
+  const zoneHaut = haut + marge;
+  const zoneBas = haut + hauteur - marge;
+  let decalage = 0;
+  if (fin - debut <= zoneBas - zoneHaut) {
+    // Le champ et le bouton tiennent : on les centre dans la zone visible.
+    decalage = (debut + fin) / 2 - (zoneHaut + zoneBas) / 2;
+  } else {
+    decalage = debut - zoneHaut;
+  }
+  if (Math.abs(decalage) > 4) ecran.scrollTop += decalage;
+}
+
+function suivreClavier() {
+  const vv = window.visualViewport;
+  const racine = document.documentElement.style;
+  if (vv) {
+    const maj = () => {
+      const { haut, bas } = zoneVisible();
+      racine.setProperty('--vv-haut', `${Math.round(haut)}px`);
+      racine.setProperty('--vv-bas', `${Math.round(bas)}px`);
+    };
+    vv.addEventListener('resize', () => {
+      maj();
+      requestAnimationFrame(garderChampVisible);
+    });
+    vv.addEventListener('scroll', maj);
+    maj();
+  }
+  window.addEventListener('resize', () => requestAnimationFrame(garderChampVisible));
+  // Le clavier met ~300 ms à s'ouvrir : on vérifie pendant son animation.
+  $('#code').addEventListener('focus', () => {
+    for (const ms of [50, 350, 700]) setTimeout(garderChampVisible, ms);
+  });
+}
+
 /* ─────────── Démarrage ─────────── */
 
 async function demarrer() {
@@ -360,6 +416,7 @@ async function demarrer() {
     document.addEventListener(type, () => son.deverrouiller(), { capture: true, passive: true });
   }
 
+  suivreClavier();
   $('#form-connexion').addEventListener('submit', surConnexion);
   $('#btn-tourner').addEventListener('click', surTourner);
 

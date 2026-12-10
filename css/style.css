@@ -191,7 +191,10 @@ main { position: relative; z-index: 10; }
   overflow-x: hidden; overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   display: flex; flex-direction: column;
-  padding: calc(var(--h-guirlande) + 18px) 16px calc(28px + env(safe-area-inset-bottom));
+  /* --vv-haut / --vv-bas : parties de l'écran cachées par le clavier mobile (voir app.js) */
+  padding:
+    calc(var(--h-guirlande) + 18px + var(--vv-haut, 0px)) 16px
+    calc(28px + env(safe-area-inset-bottom) + var(--vv-bas, 0px));
   opacity: 0;
   visibility: hidden;
   transform: translateY(28px) scale(.98);
