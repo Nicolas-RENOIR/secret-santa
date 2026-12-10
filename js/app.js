@@ -54,15 +54,18 @@ function montrerEcran(id) {
   const actuel = document.querySelector('.ecran.actif');
   if (actuel === prochain) return;
   if (actuel) {
+    // L'écran qui sort passe en fixe, au même endroit à l'écran, pendant son fondu.
+    actuel.style.top = `${-window.scrollY}px`;
     actuel.classList.remove('actif');
     actuel.classList.add('sortie');
     setTimeout(() => {
       actuel.hidden = true;
       actuel.classList.remove('sortie');
+      actuel.style.top = '';
     }, reduit ? 250 : 700);
   }
   prochain.hidden = false;
-  prochain.scrollTop = 0;
+  window.scrollTo(0, 0);
   void prochain.offsetWidth;
   prochain.classList.add('actif');
   const cible = prochain.querySelector('[tabindex="-1"]');
@@ -236,6 +239,7 @@ async function transitionVersRoue() {
   const texte = bouton.querySelector('.btn-texte');
   const etiquette = $('#etiquette');
   etat.occupe = true;
+  $('#code').blur(); // referme le clavier mobile
   bouton.disabled = true;
   bouton.classList.add('succes');
   texte.textContent = 'C’est bien toi !';
@@ -343,98 +347,6 @@ function lancerRevelation() {
   setTimeout(() => annoncer(message), 3000);
 }
 
-/* ─────────── Clavier mobile ─────────── */
-// Les écrans sont en position fixe : le navigateur ne peut pas faire défiler la
-// page pour montrer le champ sous le clavier. On s'en charge, en UN seul
-// mouvement fluide :
-//  1. dès le toucher, avant même l'ouverture du clavier, la carte glisse vers le
-//     haut en réservant une place estimée pour le clavier (le champ est alors déjà
-//     hors de portée du clavier, Safari n'a plus besoin de décaler la page) ;
-//  2. quand le clavier est ouvert, on ne bouge que si la place réservée ne suffit
-//     pas, en prolongeant le même glissement (jamais de saut).
-
-const PART_CLAVIER_ESTIMEE = 0.5; // part de la hauteur d'écran réservée au clavier
-let champActif = false;
-let hauteurInitiale = 0;
-let glissement = null;
-
-/** Parties de l'écran à éviter (haut : décalage iOS, bas : clavier réel ou estimé). */
-function zoneVisible() {
-  const vv = window.visualViewport;
-  const h = window.innerHeight;
-  const haut = vv ? Math.max(0, vv.offsetTop) : 0;
-  let bas = vv ? Math.max(0, h - vv.height - haut) : 0;
-  if (champActif) {
-    // Le bas estimé est exprimé par rapport à la hauteur d'écran au moment du toucher
-    // (sur Android, l'écran rétrécit quand le clavier s'ouvre).
-    bas = Math.max(bas, h - hauteurInitiale * (1 - PART_CLAVIER_ESTIMEE));
-  }
-  return { haut, bas, hauteur: h - haut - bas };
-}
-
-/** Fait défiler l'écran pour centrer le champ et le bouton dans la zone visible. */
-function cadrerChamp(ecran, { haut, hauteur }) {
-  const marge = 12;
-  const debut = $('#code').closest('.champ').getBoundingClientRect().top;
-  const fin = $('#btn-decouvrir').getBoundingClientRect().bottom;
-  const zoneHaut = haut + marge;
-  const zoneBas = haut + hauteur - marge;
-  const decalage = fin - debut <= zoneBas - zoneHaut
-    ? (debut + fin) / 2 - (zoneHaut + zoneBas) / 2 // tout tient : on centre
-    : debut - zoneHaut; // sinon, priorité au champ
-  ecran.scrollTop += decalage;
-}
-
-/**
- * Recalcule la mise en page de l'écran de connexion. Les changements sont appliqués
- * d'un coup, puis animés depuis la position affichée (technique FLIP) : même si
- * on est appelé plusieurs fois pendant l'ouverture du clavier, on ne voit qu'un
- * glissement continu.
- */
-function ajusterPourClavier() {
-  const racine = document.documentElement.style;
-  const ecran = $('#ecran-connexion');
-  const contenu = ecran.querySelector('.contenu');
-  const visible = ecran.classList.contains('actif');
-  const avant = visible ? contenu.getBoundingClientRect().top : 0;
-  glissement?.cancel();
-
-  const zone = zoneVisible();
-  racine.setProperty('--vv-haut', `${Math.round(zone.haut)}px`);
-  racine.setProperty('--vv-bas', `${Math.round(zone.bas)}px`);
-  if (!visible) return;
-  if (champActif) cadrerChamp(ecran, zone);
-
-  const ecart = avant - contenu.getBoundingClientRect().top;
-  if (Math.abs(ecart) > 1 && !reduit) {
-    glissement = contenu.animate(
-      [{ transform: `translateY(${ecart}px)` }, { transform: 'none' }],
-      { duration: 380, easing: 'cubic-bezier(.22, 1, .36, 1)' },
-    );
-  }
-}
-
-function suivreClavier() {
-  const champ = $('#code');
-  const activer = () => {
-    if (champActif) return;
-    champActif = true;
-    hauteurInitiale = window.innerHeight;
-    ajusterPourClavier();
-  };
-  // pointerdown : on glisse avant même que le clavier commence à s'ouvrir.
-  champ.addEventListener('pointerdown', activer);
-  champ.addEventListener('focus', activer);
-  // À la sortie du champ, on attend la fermeture du clavier (événement resize).
-  champ.addEventListener('blur', () => { champActif = false; });
-
-  // Réponses synchrones (avant l'affichage de l'image suivante) : pas de saut.
-  window.visualViewport?.addEventListener('resize', ajusterPourClavier);
-  window.visualViewport?.addEventListener('scroll', ajusterPourClavier);
-  window.addEventListener('resize', ajusterPourClavier);
-  ajusterPourClavier();
-}
-
 /* ─────────── Démarrage ─────────── */
 
 async function demarrer() {
@@ -452,7 +364,6 @@ async function demarrer() {
     document.addEventListener(type, () => son.deverrouiller(), { capture: true, passive: true });
   }
 
-  suivreClavier();
   $('#form-connexion').addEventListener('submit', surConnexion);
   $('#btn-tourner').addEventListener('click', surTourner);
 
